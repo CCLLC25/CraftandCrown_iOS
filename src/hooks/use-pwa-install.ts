@@ -27,6 +27,22 @@ export function usePwaInstall() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
+    // Show demo banner in development mode after 3 seconds
+    const isDev = import.meta.env.DEV;
+    if (isDev) {
+      const timer = setTimeout(() => {
+        const dismissed = sessionStorage.getItem(PWA_PROMPT_DISMISSED_KEY);
+        if (!dismissed) {
+          setIsPromptVisible(true);
+        }
+      }, 3000);
+
+      return () => {
+        clearTimeout(timer);
+        window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      };
+    }
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
