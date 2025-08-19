@@ -138,6 +138,7 @@ function LoginScreen() {
         </motion.div>
       </main>
       <PwaInstallBanner />
+      <IosInstallBanner />
     </div>
   );
 }
