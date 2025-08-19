@@ -1,21 +1,25 @@
-[build]
-  command = "npm install && npm run build"
-  publish = "dist"
-  base = "/"
-  ignore = "false"  # Never skip build
-  force = "true"    # Force build even if no changes detected
-
-[build.environment]
-  NODE_VERSION = "18"
-  CI = "true"       # Ensure we're in CI mode
-  NETLIFY_BUILD_SKIP = "false"  # Never skip build
-    VITE_SUPABASE_URL = "https://hihmirclybzyjqtolnoa.supabase.co"
-  VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpaG1pcmNseWJ6eWpxdG9sbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5MzI1NDcsImV4cCI6MjA3MDUwODU0N30.G3Xq5iowrTysX7QVHVePCHJdJVSRlTltyfoL4W7-mF0"
-
-[build.processing]
-  skip_processing = false  # Ensure processing is not skipped
-
-[dev]
-  command = "vite"
-  port = 3000
-  publish = "dist"
+ [build]
+   command = "npm install && npm run build"
+   publish = "dist"
+   base = "/"
+   ignore = "false"  # Never skip build
+   force = "true"    # Force build even if no changes detected
+ 
+ [build.environment]
+   NODE_VERSION = "18"
+   CI = "true"       # Ensure we're in CI mode
+   NETLIFY_BUILD_SKIP = "false"  # Never skip build
++  VITE_SUPABASE_URL=https://hihmirclybzyjqtolnoa.supabase.co
++  VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpaG1pcmNseWJ6eWpxdG9sbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5MzI1NDcsImV4cCI6MjA3MDUwODU0N30.G3Xq5iowrTysX7QVHVePCHJdJVSRlTltyfoL4W7-mF0
+ 
+ [build.processing]
+   skip_processing = false  # Ensure processing is not skipped
+ 
+ [dev]
+   command = "vite"
+   port = 3000
+-  publish = "dist"
++  publish = "dist"
+ 
+EOF
+)
