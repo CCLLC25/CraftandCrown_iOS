@@ -23,6 +23,7 @@ import { SignUpPage } from './components/auth/SignUpPage';
 import { UpdatePasswordPage } from './components/auth/UpdatePasswordPage';
 import { useToast } from './hooks/use-toast';
 import { PwaInstallBanner } from './components/auth/PwaInstallBanner';
+import { IosInstallBanner } from './components/auth/IosInstallBanner';
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
