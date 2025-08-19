@@ -24,7 +24,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (session?.user) {
       const supabaseUser = session.user;
       
-      const userRole = supabaseUser.email === 'admin@craftandcrownllc.com'
+      const adminEmails = ['admin@craftandcrownllc.com', 'kyle.balder@craftandcrownllc.com'];
+      const userRole = adminEmails.includes(supabaseUser.email || '')
         ? 'admin'
         : supabaseUser.user_metadata.role || 'client';
 
