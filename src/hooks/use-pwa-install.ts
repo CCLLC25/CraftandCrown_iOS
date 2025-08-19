@@ -49,17 +49,22 @@ export function usePwaInstall() {
   }, []);
 
   const handleInstall = async () => {
-    if (!installPrompt) return;
-    
+    if (!installPrompt) {
+      // Development mode - just show a message
+      console.log('PWA installation would happen here (dev mode)');
+      setIsPromptVisible(false);
+      return;
+    }
+
     installPrompt.prompt();
     const { outcome } = await installPrompt.userChoice;
-    
+
     if (outcome === 'accepted') {
       console.log('User accepted the PWA installation');
     } else {
       console.log('User dismissed the PWA installation');
     }
-    
+
     setIsPromptVisible(false);
     setInstallPrompt(null);
   };
