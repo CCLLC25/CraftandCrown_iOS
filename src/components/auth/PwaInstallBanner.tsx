@@ -16,7 +16,7 @@ export function PwaInstallBanner() {
       animate={{ y: 0 }}
       exit={{ y: '100%' }}
       transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 w-[90%] max-w-md z-50"
+      className="fixed bottom-4 left-4 right-4 mx-auto max-w-md z-50"
     >
       <div className="bg-card border rounded-lg shadow-2xl p-4 flex items-center gap-4">
         <div className="bg-primary/10 text-primary p-3 rounded-full">
