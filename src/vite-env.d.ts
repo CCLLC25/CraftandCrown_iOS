@@ -1,2 +1,2 @@
-/// <reference types="vite/client" />
-/// <reference types="vite-plugin-pwa/client" />
+VITE_SUPABASE_URL=https://hihmirclybzyjqtolnoa.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhpaG1pcmNseWJ6eWpxdG9sbm9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5MzI1NDcsImV4cCI6MjA3MDUwODU0N30.G3Xq5iowrTysX7QVHVePCHJdJVSRlTltyfoL4W7-mF0
