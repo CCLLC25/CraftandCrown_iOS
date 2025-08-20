@@ -9,6 +9,7 @@ import { columns } from './columns';
 import { DataTable } from './data-table';
 import { ProjectForm } from './ProjectForm';
 import { ProjectEditDialog } from './ProjectEditDialog';
+import { ProjectMobileCard } from './ProjectMobileCard';
 import { UserForm } from '@/components/users/UserForm';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { supabase } from '@/lib/supabase';
@@ -200,10 +201,36 @@ export function ProjectsPage() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
-          <DataTable
-            columns={columns({ onEdit: handleEdit, onDelete: handleDelete, onViewDetails: handleViewDetails, isAdmin })}
-            data={projects}
-          />
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block">
+              <DataTable
+                columns={columns({ onEdit: handleEdit, onDelete: handleDelete, onViewDetails: handleViewDetails, isAdmin })}
+                data={projects}
+              />
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="md:hidden space-y-4">
+              {projects.length === 0 ? (
+                <div className="text-center py-12">
+                  <h3 className="text-lg font-semibold">No projects yet</h3>
+                  <p className="text-muted-foreground">Create your first project to get started.</p>
+                </div>
+              ) : (
+                projects.map((project) => (
+                  <ProjectMobileCard
+                    key={project.id}
+                    project={project}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onViewDetails={handleViewDetails}
+                    onProjectUpdated={fetchUsersAndProjects}
+                  />
+                ))
+              )}
+            </div>
+          </>
         )}
       </motion.div>
 
