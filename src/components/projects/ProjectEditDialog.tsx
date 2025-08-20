@@ -104,35 +104,6 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
     }
   }, [project, form]);
 
-  const extractNextMilestone = (description: string): string => {
-    const match = description.match(/Next Milestone: (.+?)(?:\n|$)/);
-    return match ? match[1] : '';
-  };
-
-  const extractProgress = (description: string): string => {
-    const match = description.match(/Progress: (\d+)%(?:\n|$)/);
-    return match ? match[1] : '0';
-  };
-
-  const updateDescriptionWithMilestone = (description: string, milestone: string, progress?: string): string => {
-    // Remove existing milestone and progress entries
-    let cleanDescription = description
-      .replace(/Next Milestone: .+?(?:\n|$)/g, '')
-      .replace(/Progress: \d+%(?:\n|$)/g, '')
-      .trim();
-
-    // Add new entries at the beginning
-    let prefixText = '';
-    if (milestone) {
-      prefixText += `Next Milestone: ${milestone}\n`;
-    }
-    if (progress && progress !== '0') {
-      prefixText += `Progress: ${progress}%\n`;
-    }
-
-    return prefixText + cleanDescription;
-  };
-
   const onSubmit = async (data: ProjectEditFormValues) => {
     if (!project || !project.id) {
       toast({
