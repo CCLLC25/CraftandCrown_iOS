@@ -297,34 +297,37 @@ export function MeetingTypesManager() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="duration">Duration *</Label>
+                    <Label htmlFor="duration" className="text-sm font-medium">Duration *</Label>
                     <Input
                       id="duration"
                       value={formData.duration}
                       onChange={(e) => setFormData(prev => ({ ...prev, duration: e.target.value }))}
                       placeholder="e.g., 60 minutes"
+                      className="mt-1"
                     />
                   </div>
                   <div>
-                    <Label htmlFor="price">Price *</Label>
+                    <Label htmlFor="price" className="text-sm font-medium">Price *</Label>
                     <Input
                       id="price"
                       value={formData.price}
                       onChange={(e) => setFormData(prev => ({ ...prev, price: e.target.value }))}
                       placeholder="e.g., Free or $150"
+                      className="mt-1"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <Label htmlFor="calendly_url">Calendly URL</Label>
+                  <Label htmlFor="calendly_url" className="text-sm font-medium">Calendly URL</Label>
                   <Input
                     id="calendly_url"
                     value={formData.calendly_url}
                     onChange={(e) => setFormData(prev => ({ ...prev, calendly_url: e.target.value }))}
                     placeholder="https://calendly.com/your-username/meeting-type"
+                    className="mt-1 text-sm"
                   />
                 </div>
 
