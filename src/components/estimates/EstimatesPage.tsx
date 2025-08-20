@@ -400,9 +400,13 @@ export function EstimatesPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={openSimplywise}>
+                          <DropdownMenuItem onClick={() => handleEdit(estimate)}>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Edit Details
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
                             <ExternalLink className="mr-2 h-4 w-4" />
-                            View in Simplywise
+                            View in SimplyWise
                           </DropdownMenuItem>
                           <DropdownMenuItem>
                             <Download className="mr-2 h-4 w-4" />
