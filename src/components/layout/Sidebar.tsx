@@ -74,14 +74,13 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
               <motion.div
                 whileHover={{
                   scale: 1.1,
-                  rotate: [0, -3, 3, 0],
-                  y: [-3, 0, -3],
+                  rotate: 3,
+                  y: -3,
                 }}
                 transition={{
                   type: 'spring',
                   stiffness: 260,
-                  damping: 20,
-                  duration: 0.6
+                  damping: 20
                 }}
                 className="flex-shrink-0"
               >
