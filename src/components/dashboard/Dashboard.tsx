@@ -255,6 +255,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 key={project.id}
                 project={project}
                 onNavigate={onNavigate}
+                users={users}
                 onProjectUpdated={() => {
                   // Refresh dashboard data when project is updated
                   const fetchDashboardData = async () => {

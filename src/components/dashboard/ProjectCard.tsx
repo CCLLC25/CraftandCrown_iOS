@@ -11,7 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Project } from '@/types';
+import { Project, User } from '@/types';
 import { cn } from '@/lib/utils';
 import { ProjectEditDialog } from '@/components/projects/ProjectEditDialog';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,6 +20,7 @@ interface ProjectCardProps {
   project: Project;
   onNavigate: (path: string) => void;
   onProjectUpdated?: () => void;
+  users?: User[];
 }
 
 const statusColors = {
@@ -38,7 +39,7 @@ const statusLabels = {
   cancelled: 'Cancelled',
 };
 
-export function ProjectCard({ project, onNavigate, onProjectUpdated }: ProjectCardProps) {
+export function ProjectCard({ project, onNavigate, onProjectUpdated, users = [] }: ProjectCardProps) {
   const { isAdmin } = useAuth();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
 
@@ -183,6 +184,7 @@ export function ProjectCard({ project, onNavigate, onProjectUpdated }: ProjectCa
           project={project}
           open={editDialogOpen}
           onOpenChange={setEditDialogOpen}
+          users={users}
           onProjectUpdated={() => {
             onProjectUpdated?.();
             setEditDialogOpen(false);
