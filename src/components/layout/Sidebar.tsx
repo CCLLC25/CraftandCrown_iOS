@@ -75,7 +75,7 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
                 whileHover={{ rotate: 15 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 10 }}
               >
-                <img src="https://i.imgur.com/8bQOY8R.png" alt="Craft & Crown Logo" className="h-8 w-8" />
+                <img src="https://i.imgur.com/drQkjm3.png" alt="Craft & Crown Logo" className="h-8 w-8" />
               </motion.div>
               <div>
                 <h2 className="text-lg font-semibold">Craft & Crown</h2>
