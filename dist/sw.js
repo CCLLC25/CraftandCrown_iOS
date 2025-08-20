@@ -78,20 +78,26 @@ define(['./workbox-54d0af47'], (function (workbox) { 'use strict';
    * See https://goo.gl/S9QRab
    */
   workbox.precacheAndRoute([{
+    "url": "assets/index-c8C-O4Ol.js",
+    "revision": null
+  }, {
     "url": "assets/index-Cfsv8cEW.css",
     "revision": null
   }, {
-    "url": "assets/index-CKHm81FG.js",
-    "revision": null
-  }, {
     "url": "index.html",
-    "revision": "9e7eec2db1eeb0e7df4ac0c555c6dd23"
+    "revision": "01314192bc69e56bfb15839140b14d4c"
   }, {
     "url": "registerSW.js",
     "revision": "1872c500de691dce40960bb85481de07"
   }, {
+    "url": "icon-192.png",
+    "revision": "0594647da05cba55baf2923bf698f78e"
+  }, {
+    "url": "icon-512.png",
+    "revision": "0594647da05cba55baf2923bf698f78e"
+  }, {
     "url": "manifest.webmanifest",
-    "revision": "59b8a45f707f2341310ddab54a269f14"
+    "revision": "3ade57112b5ec4794e82177d9c54bbdc"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html")));
