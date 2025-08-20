@@ -264,7 +264,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">No Client Assigned</SelectItem>
+                      <SelectItem value="unassigned">No Client Assigned</SelectItem>
                       {users.filter(u => u.role === 'client').map((user) => (
                         <SelectItem key={user.id} value={user.id}>
                           {user.name} ({user.email})
