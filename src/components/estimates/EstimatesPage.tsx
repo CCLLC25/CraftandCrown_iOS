@@ -153,14 +153,12 @@ export function EstimatesPage() {
       const selectedClient = clients.find(c => c.id === data.client_id);
 
       const estimateData = {
-        estimate_number: data.simplywise_number,
-        project_name: data.project_name,
-        client_name: selectedClient ? selectedClient.name : data.client_name,
+        title: `${data.simplywise_number} - ${data.project_name}`,
+        description: data.description || `Project: ${data.project_name}\nClient: ${selectedClient ? selectedClient.name : data.client_name}\nSimplyWise URL: ${data.simplywise_url || 'N/A'}`,
         client_id: data.client_id === 'new' || !data.client_id ? null : data.client_id,
-        amount: parseFloat(data.amount),
+        total_amount: parseFloat(data.amount),
         status: data.status,
-        description: data.description || null,
-        simplywise_url: data.simplywise_url || null,
+        notes: data.simplywise_url || null,
       };
 
       if (editingEstimate) {
