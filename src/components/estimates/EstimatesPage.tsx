@@ -509,8 +509,18 @@ export function EstimatesPage() {
             <CardTitle>Recent Estimates</CardTitle>
           </CardHeader>
           <CardContent>
-            {/* Desktop Table View */}
-            <div className="hidden lg:block">
+            {loading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : estimates.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-muted-foreground">No estimates found. Create your first estimate!</p>
+              </div>
+            ) : (
+              <>
+                {/* Desktop Table View */}
+                <div className="hidden lg:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -691,7 +701,9 @@ export function EstimatesPage() {
                   </CardContent>
                 </Card>
               ))}
-            </div>
+                </div>
+              </>
+            )}
           </CardContent>
         </Card>
       </motion.div>
