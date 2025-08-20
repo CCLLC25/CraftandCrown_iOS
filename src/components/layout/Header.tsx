@@ -26,8 +26,61 @@ interface HeaderProps {
 export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
   const { user, signOut, isAdmin } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [notifications, setNotifications] = useState(3);
+  const [notifications, setNotifications] = useState(0);
+  const [messageCount, setMessageCount] = useState(0);
   const [notificationsDialogOpen, setNotificationsDialogOpen] = useState(false);
+
+  // Fetch notification and message counts
+  useEffect(() => {
+    const fetchCounts = async () => {
+      if (!user?.id) return;
+
+      try {
+        let unreadMessagesCount = 0;
+        let notificationsCount = 0;
+
+        if (isAdmin) {
+          // For admins, show all unread messages and notifications
+          const { count: messageCount } = await supabase
+            .from('messages')
+            .select('*', { count: 'exact', head: true })
+            .eq('is_read', false);
+
+          unreadMessagesCount = messageCount || 0;
+          notificationsCount = 3; // Keep hardcoded for now as there's no notifications table
+        } else {
+          // For clients, only show messages from their projects
+          const { data: userProjects } = await supabase
+            .from('projects')
+            .select('id')
+            .eq('client_id', user.id);
+
+          const projectIds = userProjects?.map(p => p.id) || [];
+
+          if (projectIds.length > 0) {
+            const { count: messageCount } = await supabase
+              .from('messages')
+              .select('*', { count: 'exact', head: true })
+              .eq('is_read', false)
+              .in('project_id', projectIds);
+
+            unreadMessagesCount = messageCount || 0;
+          }
+
+          notificationsCount = 0; // Clients see no notifications for now
+        }
+
+        setMessageCount(unreadMessagesCount);
+        setNotifications(notificationsCount);
+      } catch (error) {
+        console.error('Error fetching header counts:', error);
+        setMessageCount(0);
+        setNotifications(0);
+      }
+    };
+
+    fetchCounts();
+  }, [user?.id, isAdmin]);
 
   const handleEmergencyHelp = () => {
     onNavigate?.('/emergency');
