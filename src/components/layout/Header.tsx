@@ -166,9 +166,11 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
             title="View Messages"
           >
             <MessageSquare className="h-5 w-5" />
-            <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 text-xs">
-              2
-            </Badge>
+            {messageCount > 0 && (
+              <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 text-xs">
+                {messageCount}
+              </Badge>
+            )}
           </Button>
 
           <Button
