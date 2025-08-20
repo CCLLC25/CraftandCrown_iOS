@@ -21,6 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { SignUpPage } from './components/auth/SignUpPage';
 import { UpdatePasswordPage } from './components/auth/UpdatePasswordPage';
+import { AdminPanel } from './components/admin/AdminPanel';
 import { useToast } from './hooks/use-toast';
 import { PwaInstallBanner } from './components/auth/PwaInstallBanner';
 import { IosInstallBanner } from './components/auth/IosInstallBanner';
@@ -201,7 +202,7 @@ function AppContent() {
         <Route path="/emergency" element={<EmergencyHelp />} />
         <Route path="/estimates" element={<EstimatesPage />} />
         <Route path="/invoices" element={<div className="p-6"><h1>Invoices</h1></div>} />
-        <Route path="/admin" element={<div className="p-6"><h1>Admin Panel</h1></div>} />
+        <Route path="/admin" element={<AdminPanel />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>
