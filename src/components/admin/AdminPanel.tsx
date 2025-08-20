@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { Calendar, CalendarDays, DollarSign, Users, Settings, Trash2, Edit, Plus, FileText, MessageSquare, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
+import { CalendarDays, DollarSign, Users, Settings, Trash2, Edit, Plus, FileText, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Project, User } from '@/types';
 import { format } from 'date-fns';
