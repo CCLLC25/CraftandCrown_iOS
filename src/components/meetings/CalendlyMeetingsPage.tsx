@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 
-// Calendly widget component
+// Calendly widget component with customization
 const CalendlyWidget = ({ url }: { url: string }) => {
   useEffect(() => {
     const script = document.createElement('script');
@@ -18,8 +18,42 @@ const CalendlyWidget = ({ url }: { url: string }) => {
     script.async = true;
     document.body.appendChild(script);
 
+    // Add custom CSS for Calendly branding
+    const style = document.createElement('style');
+    style.textContent = `
+      .calendly-inline-widget {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      }
+      .calendly-inline-widget img {
+        max-width: 200px !important;
+        height: auto !important;
+      }
+      /* Hide Calendly branding for cleaner look */
+      .calendly-badge-widget {
+        display: none !important;
+      }
+      /* Mobile responsive adjustments */
+      @media (max-width: 768px) {
+        .calendly-inline-widget {
+          min-width: 300px !important;
+          height: 600px !important;
+        }
+        .calendly-inline-widget img {
+          max-width: 150px !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
     return () => {
-      document.body.removeChild(script);
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+      if (document.head.contains(style)) {
+        document.head.removeChild(style);
+      }
     };
   }, []);
 
