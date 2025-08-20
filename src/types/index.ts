@@ -85,6 +85,7 @@ export interface Estimate {
   estimate_number: string;
   project_name: string;
   client_name: string;
+  client_id?: string; // Link to registered client
   amount: number;
   status: 'draft' | 'sent' | 'approved' | 'rejected';
   created_at: Date;
