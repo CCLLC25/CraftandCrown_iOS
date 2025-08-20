@@ -21,10 +21,17 @@ interface UserSelectorProps {
   users: User[];
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
 }
 
-export function UserSelector({ users, value, onChange }: UserSelectorProps) {
+export function UserSelector({ users, value, onChange, placeholder = "Select a client..." }: UserSelectorProps) {
   const [open, setOpen] = React.useState(false)
+  const selectedUser = users.find((user) => user.id === value);
+
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onChange("");
+  };
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -35,10 +42,18 @@ export function UserSelector({ users, value, onChange }: UserSelectorProps) {
           aria-expanded={open}
           className="w-full justify-between"
         >
-          {value
-            ? users.find((user) => user.id === value)?.name
-            : "Select a client..."}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <span className="truncate">
+            {selectedUser ? selectedUser.name : placeholder}
+          </span>
+          <div className="flex items-center gap-1 ml-2">
+            {value && (
+              <X
+                className="h-4 w-4 shrink-0 opacity-50 hover:opacity-100"
+                onClick={handleClear}
+              />
+            )}
+            <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+          </div>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
