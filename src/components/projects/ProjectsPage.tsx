@@ -104,6 +104,7 @@ export function ProjectsPage() {
   const handleProjectFormSubmit = async (data: any) => {
     const projectPayload = {
       ...data,
+      client_id: data.client_id || null, // Convert empty string to null for database
       updated_at: new Date().toISOString(),
     };
 
