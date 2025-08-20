@@ -1,10 +1,19 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Download, MoreHorizontal, ExternalLink } from 'lucide-react';
+import { Download, MoreHorizontal, ExternalLink, Plus, Save, X } from 'lucide-react';
 import { faker } from '@faker-js/faker';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import {
   Table,
   TableBody,
@@ -21,6 +30,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Estimate } from '@/types';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 // MOCK DATA GENERATION
 const generateMockEstimates = (): Estimate[] => {
