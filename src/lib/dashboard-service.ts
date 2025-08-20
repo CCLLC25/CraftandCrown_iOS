@@ -112,6 +112,8 @@ export const getDashboardProjects = async (_userId?: string, limit: number = 6) 
     return projects;
   } catch (error) {
     console.error('Error fetching dashboard projects:', error);
+    console.error('Projects error details:', JSON.stringify(error, null, 2));
+    console.error('Error message:', error instanceof Error ? error.message : 'Unknown error');
     return [];
   }
 };
