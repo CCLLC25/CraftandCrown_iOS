@@ -93,23 +93,52 @@ export function EstimatesPage() {
     },
   });
 
-  // Load clients on component mount
+  // Load estimates and clients on component mount
   useEffect(() => {
-    const loadClients = async () => {
+    const loadData = async () => {
       try {
-        const { data: users, error } = await supabase
+        setLoading(true);
+
+        // Load estimates from Supabase
+        const { data: estimatesData, error: estimatesError } = await supabase
+          .from('estimates')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (estimatesError) {
+          console.error('Error loading estimates:', estimatesError);
+          // If estimates table doesn't exist, show mock data with warning
+          setEstimates(generateMockEstimates());
+          toast({
+            title: "Using Demo Data",
+            description: "Estimates table not found. Contact admin to enable data persistence.",
+            variant: "destructive",
+          });
+        } else {
+          setEstimates(estimatesData || []);
+        }
+
+        // Load clients
+        const { data: users, error: usersError } = await supabase
           .from('profiles')
           .select('*')
           .eq('role', 'client');
 
-        if (error) throw error;
-        setClients(users || []);
+        if (usersError) {
+          console.error('Error loading clients:', usersError);
+        } else {
+          setClients(users || []);
+        }
       } catch (error) {
-        console.error('Error loading clients:', error);
+        console.error('Error loading data:', error);
+        // Fallback to mock data
+        setEstimates(generateMockEstimates());
+      } finally {
+        setLoading(false);
       }
     };
 
-    loadClients();
+    loadData();
   }, []);
 
   const openSimplywise = () => {
