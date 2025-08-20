@@ -9,6 +9,7 @@ import { columns } from './columns';
 import { DataTable } from './data-table';
 import { ProjectForm } from './ProjectForm';
 import { ProjectEditDialog } from './ProjectEditDialog';
+import { ProjectDetailsDialog } from './ProjectDetailsDialog';
 import { ProjectMobileCard } from './ProjectMobileCard';
 import { UserForm } from '@/components/users/UserForm';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -46,6 +47,8 @@ export function ProjectsPage() {
   const [selectedProject, setSelectedProject] = useState<Project | undefined>(undefined);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [viewingProject, setViewingProject] = useState<Project | null>(null);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
 
   const fetchUsersAndProjects = async () => {
     setLoading(true);
@@ -114,9 +117,8 @@ export function ProjectsPage() {
   };
 
   const handleViewDetails = (project: Project) => {
-    // For now, we can show the edit dialog or navigate to a details page
-    // Since we don't have a dedicated details page yet, let's show project info
-    alert(`Project Details:\n\nName: ${project.name}\nClient: ${project.client_name}\nStatus: ${project.status}\nBudget: $${project.budget?.toLocaleString() || '0'}\nAddress: ${project.address || 'Not specified'}\nDescription: ${project.description || 'No description'}`);
+    setViewingProject(project);
+    setDetailsDialogOpen(true);
   };
 
   const handleDelete = async (projectId: string) => {
@@ -268,6 +270,20 @@ export function ProjectsPage() {
         onProjectUpdated={() => {
           fetchUsersAndProjects();
           setEditingProject(null);
+        }}
+      />
+
+      {/* Project Details Dialog */}
+      <ProjectDetailsDialog
+        project={viewingProject}
+        open={detailsDialogOpen}
+        onOpenChange={setDetailsDialogOpen}
+        onEdit={() => {
+          if (viewingProject) {
+            setEditingProject(viewingProject);
+            setEditDialogOpen(true);
+            setDetailsDialogOpen(false);
+          }
         }}
       />
     </div>
