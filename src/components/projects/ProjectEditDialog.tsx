@@ -91,7 +91,14 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
   };
 
   const onSubmit = async (data: ProjectEditFormValues) => {
-    if (!project) return;
+    if (!project || !project.id) {
+      toast({
+        title: "Error",
+        description: "Invalid project data. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setLoading(true);
     try {
