@@ -401,20 +401,20 @@ export function MeetingTypesManager() {
                 return (
                   <Card key={type.id} className={`border-l-4 ${type.is_active ? 'border-l-green-500' : 'border-l-gray-300'}`}>
                     <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className={`p-3 rounded-lg ${type.color} text-white`}>
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 flex-1">
+                          <div className={`p-3 rounded-lg ${type.color} text-white flex-shrink-0`}>
                             <Icon className="h-6 w-6" />
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <h4 className="font-semibold">{type.title}</h4>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-semibold text-sm sm:text-base">{type.title}</h4>
                               {!type.is_active && (
-                                <Badge variant="secondary">Inactive</Badge>
+                                <Badge variant="secondary" className="text-xs">Inactive</Badge>
                               )}
                             </div>
-                            <p className="text-sm text-muted-foreground">{type.description}</p>
-                            <div className="flex items-center gap-4 mt-2">
+                            <p className="text-sm text-muted-foreground line-clamp-2">{type.description}</p>
+                            <div className="flex items-center gap-2 sm:gap-4 mt-2 flex-wrap">
                               <Badge variant="outline" className="text-xs">
                                 <Clock className="h-3 w-3 mr-1" />
                                 {type.duration}
@@ -426,11 +426,12 @@ export function MeetingTypesManager() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                           <Button
                             size="sm"
                             variant="outline"
                             onClick={() => toggleActive(type.id)}
+                            className="text-xs px-2 py-1"
                           >
                             {type.is_active ? 'Deactivate' : 'Activate'}
                           </Button>
@@ -438,6 +439,7 @@ export function MeetingTypesManager() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleEdit(type)}
+                            className="px-2 py-1"
                           >
                             <Edit className="h-4 w-4" />
                           </Button>
@@ -445,6 +447,7 @@ export function MeetingTypesManager() {
                             size="sm"
                             variant="destructive"
                             onClick={() => handleDelete(type.id)}
+                            className="px-2 py-1"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
