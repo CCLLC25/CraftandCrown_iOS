@@ -1,79 +1,91 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2, MessageSquare } from 'lucide-react';
-import { faker } from '@faker-js/faker';
 
-import { Project, User } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { ProjectChatList } from './ProjectChatList';
 import { ChatWindow } from './ChatWindow';
 import { cn } from '@/lib/utils';
-
-// MOCK DATA GENERATION
-const generateMockProjects = (users: User[]): Project[] =>
-  Array.from({ length: 8 }, () => ({
-    id: faker.string.uuid(),
-    name: faker.commerce.productName() + ' Project',
-    client_id: faker.helpers.arrayElement(users)?.id || '',
-    client_name: faker.helpers.arrayElement(users)?.name || 'Unknown Client',
-    last_message_at: faker.date.recent(),
-    last_message_snippet: faker.lorem.sentence(),
-    // These fields are not strictly needed for messaging but fill out the type
-    description: '',
-    status: faker.helpers.arrayElement(['planning', 'in_progress', 'on_hold', 'completed', 'cancelled'] as const),
-    start_date: new Date(),
-    end_date: new Date(),
-    budget: 0,
-    unpaid_balance: 0,
-    progress_percentage: 50,
-    address: '',
-    created_at: new Date(),
-    updated_at: new Date(),
-  })).sort((a, b) => b.last_message_at!.getTime() - a.last_message_at!.getTime());
+import { getProjectsWithMessages, type ProjectWithMessages } from '@/lib/messaging-service';
 
 export function MessagesPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<ProjectWithMessages[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedProject, setSelectedProject] = useState<ProjectWithMessages | null>(null);
 
   useEffect(() => {
     const fetchUserProjects = async () => {
       if (!user) return;
       setLoading(true);
 
-      // In a real app, you would fetch projects the user is a member of.
-      // For now, we'll use mock data.
-      const { data: profiles } = await supabase.from('profiles').select('id, full_name');
-      const mockUsers: User[] = (profiles || []).map(p => ({
-        id: p.id,
-        name: p.full_name || 'No Name',
-        email: '',
-        role: 'client'
-      }));
-      
-      const mockProjects = generateMockProjects(mockUsers);
-      setProjects(mockProjects);
-      
-      // On desktop, select the first project by default. On mobile, let the user choose.
-      if (window.innerWidth >= 1024) {
-        setSelectedProject(mockProjects[0] || null);
+      try {
+        const projectsWithMessages = await getProjectsWithMessages(user.id);
+        setProjects(projectsWithMessages);
+        
+        // On desktop, select the first project by default. On mobile, let the user choose.
+        if (window.innerWidth >= 1024 && projectsWithMessages.length > 0) {
+          setSelectedProject(projectsWithMessages[0]);
+        }
+      } catch (error) {
+        console.error('Error fetching projects:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Error loading conversations',
+          description: 'Failed to load your project conversations.',
+        });
+      } finally {
+        setLoading(false);
       }
-      
-      setLoading(false);
     };
 
     fetchUserProjects();
   }, [user, toast]);
 
+  const handleProjectUpdate = (updatedProject: ProjectWithMessages) => {
+    setProjects(prev => 
+      prev.map(p => p.id === updatedProject.id ? updatedProject : p)
+        .sort((a, b) => {
+          const aTime = a.last_message_at?.getTime() || 0;
+          const bTime = b.last_message_at?.getTime() || 0;
+          return bTime - aTime;
+        })
+    );
+    
+    // Update selected project if it's the same one
+    if (selectedProject?.id === updatedProject.id) {
+      setSelectedProject(updatedProject);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (projects.length === 0) {
+    return (
+      <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, type: 'spring' }}
+          className="flex flex-col items-center gap-4 text-center p-4"
+        >
+          <div className="p-4 bg-secondary rounded-full">
+            <MessageSquare className="h-12 w-12 text-secondary-foreground" />
+          </div>
+          <h2 className="text-xl font-semibold">No conversations yet</h2>
+          <p className="max-w-xs text-muted-foreground">
+            You don't have any project conversations. Once you have projects, you can communicate with your contractor here.
+          </p>
+        </motion.div>
       </div>
     );
   }
@@ -105,6 +117,7 @@ export function MessagesPage() {
             project={selectedProject}
             key={selectedProject.id}
             onBack={() => setSelectedProject(null)}
+            onProjectUpdate={handleProjectUpdate}
           />
         ) : (
           <div className="flex-1 flex-col items-center justify-center text-center p-4 hidden lg:flex">
