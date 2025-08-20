@@ -94,6 +94,12 @@ export function ProjectsPage() {
     setEditDialogOpen(true);
   };
 
+  const handleViewDetails = (project: Project) => {
+    // For now, we can show the edit dialog or navigate to a details page
+    // Since we don't have a dedicated details page yet, let's show project info
+    alert(`Project Details:\n\nName: ${project.name}\nClient: ${project.client_name}\nStatus: ${project.status}\nBudget: $${project.budget?.toLocaleString() || '0'}\nAddress: ${project.address || 'Not specified'}\nDescription: ${project.description || 'No description'}`);
+  };
+
   const handleDelete = async (projectId: string) => {
     const { error } = await supabase.from('projects').delete().match({ id: projectId });
     if (error) {
@@ -176,9 +182,9 @@ export function ProjectsPage() {
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         ) : (
-          <DataTable 
-            columns={columns({ onEdit: handleEdit, onDelete: handleDelete, isAdmin })} 
-            data={projects} 
+          <DataTable
+            columns={columns({ onEdit: handleEdit, onDelete: handleDelete, onViewDetails: handleViewDetails, isAdmin })}
+            data={projects}
           />
         )}
       </motion.div>
