@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, Menu, Moon, Sun, MessageSquare, Video, LogOut, Globe } from 'lucide-react';
 import { NotificationsDialog } from '@/components/notifications/NotificationsDialog';
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { supabase } from '@/lib/supabase';
 
 interface HeaderProps {
   onMenuClick: () => void;
