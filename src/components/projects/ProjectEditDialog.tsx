@@ -52,8 +52,8 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
       address: project?.address || '',
       start_date: project?.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
       end_date: project?.end_date ? new Date(project.end_date).toISOString().split('T')[0] : '',
-      next_milestone: '', // We'll store this in description for now
-      progress_percentage: project?.progress_percentage?.toString() || '0',
+      next_milestone: '', // We'll store this in description
+      progress_percentage: extractProgress(project?.description || '') || project?.progress_percentage?.toString() || '0',
     },
   });
 
