@@ -69,7 +69,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         start_date: project.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
         end_date: project.end_date ? new Date(project.end_date).toISOString().split('T')[0] : '',
         next_milestone: extractNextMilestone(project.description || ''),
-        progress_percentage: project.progress_percentage?.toString() || '0',
+        progress_percentage: extractProgress(project.description || '') || project.progress_percentage?.toString() || '0',
       });
     }
   }, [project, form]);
@@ -77,6 +77,11 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
   const extractNextMilestone = (description: string): string => {
     const match = description.match(/Next Milestone: (.+?)(?:\n|$)/);
     return match ? match[1] : '';
+  };
+
+  const extractProgress = (description: string): string => {
+    const match = description.match(/Progress: (\d+)%(?:\n|$)/);
+    return match ? match[1] : '0';
   };
 
   const updateDescriptionWithMilestone = (description: string, milestone: string, progress?: string): string => {
