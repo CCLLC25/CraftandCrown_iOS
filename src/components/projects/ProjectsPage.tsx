@@ -34,6 +34,12 @@ function getProgressFromStatus(status: string): number {
   }
 }
 
+// Helper function to extract progress from description
+function extractProgressFromDescription(description: string): number {
+  const match = description?.match(/Progress: (\d+)%(?:\n|$)/);
+  return match ? parseInt(match[1]) : 0;
+}
+
 export function ProjectsPage() {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
@@ -88,8 +94,8 @@ export function ProjectsPage() {
         address: p.address,
         created_at: new Date(p.created_at),
         updated_at: new Date(p.updated_at),
-        // Calculate progress based on status or use stored value
-        progress_percentage: p.progress_percentage || getProgressFromStatus(p.status),
+        // Calculate progress from description, database field, or status
+        progress_percentage: extractProgressFromDescription(p.description || '') || p.progress_percentage || getProgressFromStatus(p.status),
         unpaid_balance: p.unpaid_balance || 0,
       }));
       setProjects(mappedProjects);
