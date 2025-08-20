@@ -147,6 +147,7 @@ export function EstimatesPage() {
   const handleCancel = () => {
     form.reset();
     setShowQuickEntry(false);
+    setShowEditDialog(false);
     setEditingEstimate(null);
   };
 
