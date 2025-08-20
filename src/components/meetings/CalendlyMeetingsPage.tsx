@@ -62,63 +62,66 @@ const CalendlyPopupButton = ({ url, text, className }: { url: string; text: stri
   );
 };
 
+interface MeetingType {
+  id: string;
+  title: string;
+  description: string;
+  duration: string;
+  price: string;
+  calendly_url: string;
+  icon_type: 'users' | 'mappin' | 'phone' | 'calendar';
+  color: string;
+  is_active: boolean;
+}
+
+const iconMap = {
+  users: Users,
+  mappin: MapPin,
+  phone: Phone,
+  calendar: Calendar,
+};
+
 export function CalendlyMeetingsPage() {
   const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   const [calendlyUrl, setCalendlyUrl] = useState('');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [meetingTypes, setMeetingTypes] = useState<MeetingType[]>([]);
 
-  // Default Calendly URLs - replace with your actual Calendly username
-  const defaultUrls = {
-    consultation: 'https://calendly.com/your-username/consultation',
-    siteVisit: 'https://calendly.com/your-username/site-visit',
-    followUp: 'https://calendly.com/your-username/follow-up',
-    planning: 'https://calendly.com/your-username/planning-meeting',
+  const loadMeetingTypes = () => {
+    const saved = localStorage.getItem('meetingTypes');
+    if (saved) {
+      const types = JSON.parse(saved);
+      setMeetingTypes(types.filter((type: MeetingType) => type.is_active));
+    } else {
+      // Default meeting types if none are configured
+      const defaultTypes = [
+        {
+          id: '1',
+          title: 'Initial Consultation',
+          description: 'Discuss your project ideas and get a free estimate',
+          duration: '60 minutes',
+          price: 'Free',
+          calendly_url: 'https://calendly.com/your-username/consultation',
+          icon_type: 'users' as const,
+          color: 'bg-blue-500',
+          is_active: true,
+        },
+        {
+          id: '2',
+          title: 'Site Visit',
+          description: 'On-site assessment and measurements',
+          duration: '90 minutes',
+          price: '$150',
+          calendly_url: 'https://calendly.com/your-username/site-visit',
+          icon_type: 'mappin' as const,
+          color: 'bg-green-500',
+          is_active: true,
+        },
+      ];
+      setMeetingTypes(defaultTypes);
+    }
   };
-
-  // Meeting types with descriptions
-  const meetingTypes = [
-    {
-      id: 'consultation',
-      title: 'Initial Consultation',
-      description: 'Discuss your project ideas and get a free estimate',
-      duration: '60 minutes',
-      price: 'Free',
-      icon: Users,
-      color: 'bg-blue-500',
-      url: defaultUrls.consultation,
-    },
-    {
-      id: 'siteVisit',
-      title: 'Site Visit',
-      description: 'On-site assessment and measurements',
-      duration: '90 minutes',
-      price: '$150',
-      icon: MapPin,
-      color: 'bg-green-500',
-      url: defaultUrls.siteVisit,
-    },
-    {
-      id: 'followUp',
-      title: 'Follow-up Meeting',
-      description: 'Project updates and next steps discussion',
-      duration: '30 minutes',
-      price: 'Free',
-      icon: Phone,
-      color: 'bg-yellow-500',
-      url: defaultUrls.followUp,
-    },
-    {
-      id: 'planning',
-      title: 'Planning Session',
-      description: 'Detailed project planning and timeline review',
-      duration: '45 minutes',
-      price: '$100',
-      icon: Calendar,
-      color: 'bg-purple-500',
-      url: defaultUrls.planning,
-    },
-  ];
 
   const saveCalendlySettings = () => {
     // In a real app, you'd save this to your user preferences
@@ -136,6 +139,9 @@ export function CalendlyMeetingsPage() {
     if (savedUrl) {
       setCalendlyUrl(savedUrl);
     }
+
+    // Load meeting types
+    loadMeetingTypes();
   }, []);
 
   return (
@@ -204,7 +210,7 @@ export function CalendlyMeetingsPage() {
       {/* Meeting Types Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {meetingTypes.map((meetingType) => {
-          const Icon = meetingType.icon;
+          const Icon = iconMap[meetingType.icon_type];
           return (
             <motion.div
               key={meetingType.id}
@@ -237,7 +243,7 @@ export function CalendlyMeetingsPage() {
                     {meetingType.description}
                   </p>
                   <CalendlyPopupButton
-                    url={meetingType.url}
+                    url={meetingType.calendly_url}
                     text="Schedule Now"
                     className="w-full"
                   />
@@ -279,12 +285,20 @@ export function CalendlyMeetingsPage() {
                     }
                   </p>
                 </div>
+                <div className="space-y-2">
                 {isAdmin && (
-                  <Button onClick={() => setIsSettingsOpen(true)}>
-                    <Settings className="h-4 w-4 mr-2" />
-                    Configure Calendly
-                  </Button>
+                  <>
+                    <Button onClick={() => setIsSettingsOpen(true)}>
+                      <Settings className="h-4 w-4 mr-2" />
+                      Configure Calendly
+                    </Button>
+                    <p className="text-sm text-muted-foreground">
+                      💡 Configure meeting types and pricing in the{' '}
+                      <span className="font-medium">Admin Panel → Meetings tab</span>
+                    </p>
+                  </>
                 )}
+              </div>
               </div>
             )}
           </CardContent>
