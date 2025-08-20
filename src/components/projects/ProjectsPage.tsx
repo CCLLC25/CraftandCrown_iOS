@@ -14,6 +14,24 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 
+// Helper function to get progress from status
+function getProgressFromStatus(status: string): number {
+  switch (status) {
+    case 'planning':
+      return 10;
+    case 'in_progress':
+      return 50;
+    case 'on_hold':
+      return 35;
+    case 'completed':
+      return 100;
+    case 'cancelled':
+      return 0;
+    default:
+      return 0;
+  }
+}
+
 export function ProjectsPage() {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
@@ -66,9 +84,9 @@ export function ProjectsPage() {
         address: p.address,
         created_at: new Date(p.created_at),
         updated_at: new Date(p.updated_at),
-        // These can be calculated later
-        progress_percentage: 50, 
-        unpaid_balance: 0,
+        // Calculate progress based on status or use stored value
+        progress_percentage: p.progress_percentage || getProgressFromStatus(p.status),
+        unpaid_balance: p.unpaid_balance || 0,
       }));
       setProjects(mappedProjects);
     }
