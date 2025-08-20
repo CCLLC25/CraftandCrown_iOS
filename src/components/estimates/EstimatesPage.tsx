@@ -72,6 +72,7 @@ export function EstimatesPage() {
   const { toast } = useToast();
   const [estimates, setEstimates] = useState(() => generateMockEstimates());
   const [showQuickEntry, setShowQuickEntry] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingEstimate, setEditingEstimate] = useState<Estimate | null>(null);
 
   const form = useForm<EstimateFormValues>({
