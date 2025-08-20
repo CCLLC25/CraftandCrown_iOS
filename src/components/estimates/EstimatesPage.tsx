@@ -118,6 +118,7 @@ export function EstimatesPage() {
 
       form.reset();
       setShowQuickEntry(false);
+      setShowEditDialog(false);
       setEditingEstimate(null);
     } catch (error) {
       console.error('Error saving estimate:', error);
