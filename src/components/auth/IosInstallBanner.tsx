@@ -28,6 +28,8 @@ export function IosInstallBanner() {
 
   const handleDismiss = () => {
     sessionStorage.setItem(IOS_PROMPT_DISMISSED_KEY, 'true');
+    // Also prevent the PWA banner from showing
+    sessionStorage.setItem('pwa_prompt_dismissed', 'true');
     setIsVisible(false);
   };
 
