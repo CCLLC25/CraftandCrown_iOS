@@ -49,17 +49,10 @@ export function IosInstallBanner() {
             <Share className="h-5 w-5" />
           </div>
           <div className="flex-1 space-y-2">
-            <p className="font-semibold text-card-foreground">Add to Home Screen</p>
+            <p className="font-semibold text-card-foreground">Get the Full Experience</p>
             <p className="text-sm text-muted-foreground">
-              Install Craft & Crown app: tap <Share className="inline h-4 w-4 mx-1" /> then "Add to Home Screen"
+              Add Craft & Crown to your home screen: tap <Share className="inline h-4 w-4 mx-1" /> then "Add to Home Screen"
             </p>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <span>Tap</span>
-              <Share className="h-3 w-3" />
-              <span>at the bottom</span>
-              <ChevronUp className="h-3 w-3" />
-              <span>then scroll and tap "Add to Home Screen"</span>
-            </div>
           </div>
           <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={handleDismiss}>
             <X className="h-4 w-4" />
