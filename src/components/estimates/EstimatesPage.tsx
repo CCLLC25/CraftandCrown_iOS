@@ -225,11 +225,27 @@ export function EstimatesPage() {
     setEditingEstimate(null);
   };
 
-  const updateEstimateStatus = (estimateId: string, newStatus: 'draft' | 'sent' | 'approved' | 'rejected') => {
-    setEstimates(prev => prev.map(est =>
-      est.id === estimateId ? { ...est, status: newStatus } : est
-    ));
-    toast({ title: `Estimate status updated to ${newStatus}` });
+  const updateEstimateStatus = async (estimateId: string, newStatus: 'draft' | 'sent' | 'approved' | 'rejected') => {
+    try {
+      const { error } = await supabase
+        .from('estimates')
+        .update({ status: newStatus })
+        .eq('id', estimateId);
+
+      if (error) throw error;
+
+      setEstimates(prev => prev.map(est =>
+        est.id === estimateId ? { ...est, status: newStatus } : est
+      ));
+      toast({ title: `Estimate status updated to ${newStatus}` });
+    } catch (error) {
+      console.error('Error updating estimate status:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update estimate status",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
