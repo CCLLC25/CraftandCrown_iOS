@@ -18,17 +18,19 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { UserSelector } from "./UserSelector";
 
 /* ------------------------------- Schema -------------------------------- */
-const projectSchema = z.object({
+const getProjectSchema = (isAdmin: boolean) => z.object({
   name: z.string().min(3, "Project name must be at least 3 characters."),
   description: z.string().optional(),
-  client_id: z.string().min(1, "Please select a client."),
+  client_id: isAdmin
+    ? z.string().optional()
+    : z.string().min(1, "Please select a client."),
   start_date: z.date().optional(),
   end_date: z.date().optional(),
   budget: z.number().positive("Budget must be a positive number.").optional(),
   address: z.string().optional(),
 });
 
-export type ProjectFormValues = z.infer<typeof projectSchema>;
+export type ProjectFormValues = z.infer<ReturnType<typeof getProjectSchema>>;
 
 interface ProjectFormProps {
   project?: Project;
@@ -38,6 +40,9 @@ interface ProjectFormProps {
 }
 
 export function ProjectForm({ project, users, onSubmit, onCancel }: ProjectFormProps) {
+  const { isAdmin } = useAuth();
+  const projectSchema = getProjectSchema(isAdmin);
+
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema) as unknown as Resolver<ProjectFormValues>,
     defaultValues: {
