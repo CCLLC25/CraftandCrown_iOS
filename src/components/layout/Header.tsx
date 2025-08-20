@@ -58,15 +58,15 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
             <Menu className="h-5 w-5" />
           </Button>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <motion.div
-              whileHover={{ rotate: 15 }}
+              whileHover={{ scale: 1.05 }}
               transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+              className="flex-shrink-0"
             >
-              <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-8 w-8" />
+              <img src="https://cdn.builder.io/api/v1/image/assets%2Fecac4f6faa174f4598ac23458ff57ba9%2F8cddd9231b494102ba0f7a351479af34?format=webp&width=800" alt="Craft & Crown Logo" className="h-10 w-auto max-w-[120px] sm:max-w-[140px]" />
             </motion.div>
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold">Craft & Crown</h1>
+            <div className="hidden md:block">
               <p className="text-sm text-muted-foreground">{title}</p>
             </div>
           </div>
