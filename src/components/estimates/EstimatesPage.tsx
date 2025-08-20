@@ -117,11 +117,14 @@ export function EstimatesPage() {
 
   const onSubmit = async (data: EstimateFormValues) => {
     try {
+      const selectedClient = clients.find(c => c.id === data.client_id);
+
       const newEstimate: Estimate = {
         id: Math.random().toString(36).substr(2, 9),
         estimate_number: data.simplywise_number,
         project_name: data.project_name,
-        client_name: data.client_name,
+        client_name: selectedClient ? selectedClient.name : data.client_name,
+        client_id: data.client_id || undefined,
         amount: parseFloat(data.amount),
         status: data.status,
         created_at: new Date(),
