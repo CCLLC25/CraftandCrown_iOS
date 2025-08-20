@@ -18,12 +18,26 @@ import { useTheme } from '@/contexts/ThemeContext';
 interface HeaderProps {
   onMenuClick: () => void;
   title: string;
+  onNavigate?: (path: string) => void;
 }
 
-export function Header({ onMenuClick, title }: HeaderProps) {
+export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [notifications] = useState(3);
+
+  const handleEmergencyHelp = () => {
+    onNavigate?.('/emergency');
+  };
+
+  const handleMessages = () => {
+    onNavigate?.('/messages');
+  };
+
+  const handleNotifications = () => {
+    // For now, just show an alert - you can implement a notifications panel later
+    alert(`You have ${notifications} unread notifications`);
+  };
 
   return (
     <motion.header 
@@ -59,24 +73,37 @@ export function Header({ onMenuClick, title }: HeaderProps) {
 
         <div className="flex items-center gap-2">
           {/* Emergency Help Button */}
-          <Button 
-            variant="destructive" 
-            size="sm" 
+          <Button
+            variant="destructive"
+            size="sm"
             className="hidden sm:flex items-center gap-2"
+            onClick={handleEmergencyHelp}
           >
             <Video className="h-4 w-4" />
             Emergency Help
           </Button>
 
           {/* Quick Actions */}
-          <Button variant="ghost" size="icon" className="relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            onClick={handleMessages}
+            title="View Messages"
+          >
             <MessageSquare className="h-5 w-5" />
             <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 text-xs">
               2
             </Badge>
           </Button>
 
-          <Button variant="ghost" size="icon" className="relative">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="relative"
+            onClick={handleNotifications}
+            title="View Notifications"
+          >
             <Bell className="h-5 w-5" />
             {notifications > 0 && (
               <Badge className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 text-xs">
@@ -85,7 +112,12 @@ export function Header({ onMenuClick, title }: HeaderProps) {
             )}
           </Button>
 
-          <Button variant="ghost" size="icon" onClick={toggleTheme}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+          >
             {theme === 'light' ? (
               <Moon className="h-5 w-5" />
             ) : (
