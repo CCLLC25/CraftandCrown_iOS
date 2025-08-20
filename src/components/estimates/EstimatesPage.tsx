@@ -549,7 +549,7 @@ export function EstimatesPage() {
                       <TableCell className="font-medium">{estimate.title?.split(' - ')[0] || estimate.title || 'N/A'}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          {estimate.client_name}
+                          {estimate.client?.full_name || 'No Client Assigned'}
                           {estimate.client_id && (
                             <Badge variant="secondary" className="text-xs">
                               Registered
