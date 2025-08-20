@@ -72,8 +72,17 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
           <div className="flex h-16 items-center justify-between px-6 border-b">
             <div className="flex items-center gap-3">
               <motion.div
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+                whileHover={{
+                  scale: 1.1,
+                  rotate: [0, -3, 3, 0],
+                  y: [-3, 0, -3],
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 260,
+                  damping: 20,
+                  duration: 0.6
+                }}
                 className="flex-shrink-0"
               >
                 <img src="https://i.imgur.com/r1102ya.png" alt="Craft & Crown Logo" className="h-12 w-auto max-w-[140px]" />
