@@ -371,79 +371,173 @@ export function EstimatesPage() {
             <CardTitle>Recent Estimates</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Estimate #</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Project</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="text-center">Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {estimates.map((estimate) => (
-                  <TableRow key={estimate.id}>
-                    <TableCell className="font-medium">{estimate.estimate_number}</TableCell>
-                    <TableCell>{estimate.client_name}</TableCell>
-                    <TableCell>{estimate.project_name}</TableCell>
-                    <TableCell className="text-right">${estimate.amount.toLocaleString()}</TableCell>
-                    <TableCell className="text-center">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Badge
-                            variant="outline"
-                            className={cn('border cursor-pointer hover:bg-muted/50', statusConfig[estimate.status].color)}
-                          >
-                            {statusConfig[estimate.status].label}
-                          </Badge>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="center">
-                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'draft')}>
-                            Draft
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'sent')}>
-                            Sent to Client
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'approved')}>
-                            Approved
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'rejected')}>
-                            Rejected
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                    <TableCell>{new Date(estimate.created_at).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => handleEdit(estimate)}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Edit Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
-                            <ExternalLink className="mr-2 h-4 w-4" />
-                            View in SimplyWise
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>
-                            <Download className="mr-2 h-4 w-4" />
-                            Download PDF
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
+            {/* Desktop Table View */}
+            <div className="hidden lg:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Estimate #</TableHead>
+                    <TableHead>Client</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {estimates.map((estimate) => (
+                    <TableRow key={estimate.id}>
+                      <TableCell className="font-medium">{estimate.estimate_number}</TableCell>
+                      <TableCell>{estimate.client_name}</TableCell>
+                      <TableCell>{estimate.project_name}</TableCell>
+                      <TableCell className="text-right">${estimate.amount.toLocaleString()}</TableCell>
+                      <TableCell className="text-center">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Badge
+                              variant="outline"
+                              className={cn('border cursor-pointer hover:bg-muted/50', statusConfig[estimate.status].color)}
+                            >
+                              {statusConfig[estimate.status].label}
+                            </Badge>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="center">
+                            <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'draft')}>
+                              Draft
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'sent')}>
+                              Sent to Client
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'approved')}>
+                              Approved
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'rejected')}>
+                              Rejected
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                      <TableCell>{new Date(estimate.created_at).toLocaleDateString()}</TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(estimate)}>
+                              <Plus className="mr-2 h-4 w-4" />
+                              Edit Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
+                              <ExternalLink className="mr-2 h-4 w-4" />
+                              View in SimplyWise
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Download className="mr-2 h-4 w-4" />
+                              Download PDF
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="lg:hidden space-y-4">
+              {estimates.map((estimate) => (
+                <Card key={estimate.id} className="border-l-4 border-l-primary/50">
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      {/* Header with Estimate # and Amount */}
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-semibold text-sm text-muted-foreground">ESTIMATE</p>
+                          <p className="font-bold text-lg">{estimate.estimate_number}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm text-muted-foreground">AMOUNT</p>
+                          <p className="font-bold text-lg text-green-600">${estimate.amount.toLocaleString()}</p>
+                        </div>
+                      </div>
+
+                      {/* Client and Project */}
+                      <div className="space-y-2">
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Client</p>
+                          <p className="font-medium">{estimate.client_name}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</p>
+                          <p className="text-sm text-muted-foreground">{estimate.project_name}</p>
+                        </div>
+                      </div>
+
+                      {/* Status and Date */}
+                      <div className="flex items-center justify-between pt-2 border-t">
+                        <div className="flex items-center gap-3">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Badge
+                                variant="outline"
+                                className={cn('border cursor-pointer hover:bg-muted/50', statusConfig[estimate.status].color)}
+                              >
+                                {statusConfig[estimate.status].label}
+                              </Badge>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start">
+                              <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'draft')}>
+                                Draft
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'sent')}>
+                                Sent to Client
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'approved')}>
+                                Approved
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'rejected')}>
+                                Rejected
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(estimate.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+
+                        {/* Actions */}
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="sm">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => handleEdit(estimate)}>
+                              <Plus className="mr-2 h-4 w-4" />
+                              Edit Details
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
+                              <ExternalLink className="mr-2 h-4 w-4" />
+                              View in SimplyWise
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>
+                              <Download className="mr-2 h-4 w-4" />
+                              Download PDF
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </CardContent>
         </Card>
       </motion.div>
