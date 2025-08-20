@@ -62,12 +62,11 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
             <motion.div
               whileHover={{ rotate: 15 }}
               transition={{ type: 'spring', stiffness: 400, damping: 10 }}
-              className="flex-shrink-0"
             >
-              <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-10 w-10 sm:h-12 sm:w-12" />
+              <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-8 w-8" />
             </motion.div>
             <div className="hidden sm:block">
-              <h1 className="text-xl font-semibold">Craft & Crown</h1>
+              <h1 className="text-lg font-semibold">Craft & Crown</h1>
               <p className="text-sm text-muted-foreground">{title}</p>
             </div>
           </div>
