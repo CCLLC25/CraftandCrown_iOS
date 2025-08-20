@@ -1,0 +1,159 @@
+import { supabase } from './supabase';
+
+export interface DashboardStats {
+  activeProjects: number;
+  upcomingTasks: number;
+  pendingInvoices: number;
+  unreadMessages: number;
+}
+
+export interface DashboardActivity {
+  id: string;
+  action: string;
+  project: string;
+  time: string;
+  priority: 'high' | 'medium' | 'low';
+  created_at: Date;
+}
+
+export const getDashboardStats = async (userId?: string): Promise<DashboardStats> => {
+  try {
+    // Get active projects count
+    const { count: activeProjectsCount } = await supabase
+      .from('projects')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['planning', 'in_progress']);
+
+    // For now, return mock data for other stats until we have those tables
+    // TODO: Replace with real queries when tables are created
+    const stats: DashboardStats = {
+      activeProjects: activeProjectsCount || 0,
+      upcomingTasks: 0, // TODO: Query tasks table when created
+      pendingInvoices: 0, // TODO: Query invoices table when created
+      unreadMessages: 0, // TODO: Query messages table when created
+    };
+
+    return stats;
+  } catch (error) {
+    console.error('Error fetching dashboard stats:', error);
+    return {
+      activeProjects: 0,
+      upcomingTasks: 0,
+      pendingInvoices: 0,
+      unreadMessages: 0,
+    };
+  }
+};
+
+export const getDashboardActivity = async (userId?: string): Promise<DashboardActivity[]> => {
+  try {
+    // Get recent project updates as activity
+    const { data: recentProjects } = await supabase
+      .from('projects')
+      .select('id, name, updated_at, status, client:profiles(full_name)')
+      .order('updated_at', { ascending: false })
+      .limit(5);
+
+    if (!recentProjects) return [];
+
+    const activities: DashboardActivity[] = recentProjects.map((project: any) => {
+      const timeAgo = getTimeAgo(new Date(project.updated_at));
+      const clientName = project.client?.full_name || 'Unknown Client';
+      
+      return {
+        id: project.id,
+        action: `Project status updated to ${project.status.replace('_', ' ')}`,
+        project: project.name,
+        time: timeAgo,
+        priority: getPriorityFromStatus(project.status),
+        created_at: new Date(project.updated_at),
+      };
+    });
+
+    return activities;
+  } catch (error) {
+    console.error('Error fetching dashboard activity:', error);
+    return [];
+  }
+};
+
+export const getDashboardProjects = async (userId?: string, limit: number = 6) => {
+  try {
+    const { data: projectData, error } = await supabase
+      .from('projects')
+      .select('*, client:profiles(full_name)')
+      .order('updated_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+
+    if (!projectData) return [];
+
+    // Map to our Project type
+    const projects = projectData.map((p: any) => ({
+      id: p.id,
+      name: p.name,
+      description: p.description,
+      status: p.status,
+      client_id: p.client_id,
+      client_name: p.client?.full_name || (p.client_id ? 'Unknown Client' : 'No Client Assigned'),
+      start_date: p.start_date ? new Date(p.start_date) : undefined,
+      end_date: p.end_date ? new Date(p.end_date) : undefined,
+      budget: p.budget,
+      address: p.address,
+      created_at: new Date(p.created_at),
+      updated_at: new Date(p.updated_at),
+      // Calculate progress based on status for now
+      progress_percentage: getProgressFromStatus(p.status),
+      unpaid_balance: p.budget ? Math.floor(p.budget * 0.2) : 0, // Mock 20% unpaid
+    }));
+
+    return projects;
+  } catch (error) {
+    console.error('Error fetching dashboard projects:', error);
+    return [];
+  }
+};
+
+// Helper functions
+function getTimeAgo(date: Date): string {
+  const now = new Date();
+  const diffInHours = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60));
+  
+  if (diffInHours < 1) return 'Just now';
+  if (diffInHours < 24) return `${diffInHours} hours ago`;
+  
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays === 1) return '1 day ago';
+  if (diffInDays < 7) return `${diffInDays} days ago`;
+  
+  return date.toLocaleDateString();
+}
+
+function getPriorityFromStatus(status: string): 'high' | 'medium' | 'low' {
+  switch (status) {
+    case 'in_progress':
+      return 'high';
+    case 'planning':
+      return 'medium';
+    default:
+      return 'low';
+  }
+}
+
+function getProgressFromStatus(status: string): number {
+  switch (status) {
+    case 'planning':
+      return 10;
+    case 'in_progress':
+      return 50;
+    case 'on_hold':
+      return 35;
+    case 'completed':
+      return 100;
+    case 'cancelled':
+      return 0;
+    default:
+      return 0;
+  }
+}
