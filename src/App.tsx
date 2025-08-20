@@ -13,7 +13,7 @@ import { Dashboard } from '@/components/dashboard/Dashboard';
 import { EmergencyHelp } from '@/components/emergency/EmergencyHelp';
 import { EstimatesPage } from '@/components/estimates/EstimatesPage';
 import { ProjectsPage } from '@/components/projects/ProjectsPage';
-import { MessagesPage } from '@/components/messages/MessagesPage';
+import { SimpleMessagesPage } from '@/components/messages/SimpleMessagesPage';
 import { Toaster } from '@/components/ui/toaster';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
