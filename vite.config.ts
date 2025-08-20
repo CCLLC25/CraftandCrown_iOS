@@ -22,8 +22,7 @@ export default defineConfig({
         background_color: '#09090b',
         display: 'standalone',
         scope: '/',
-        start_url: '/',
-        version: '2.0.0', // Increment to force manifest update
+        start_url: '/?v=2.0',
         icons: [
           {
             src: 'https://i.imgur.com/drQkjm3.png?v=2.0',
