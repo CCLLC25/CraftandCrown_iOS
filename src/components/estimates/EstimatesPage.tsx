@@ -347,7 +347,7 @@ export function EstimatesPage() {
           </CardContent>
           <CardFooter className="justify-center">
             <p className="text-xs text-muted-foreground">
-              Once complete, you can download the estimate as a PDF from Simplywise.
+              After creating your estimate in SimplyWise, use the "Log Estimate" button above to track it here.
             </p>
           </CardFooter>
         </Card>
