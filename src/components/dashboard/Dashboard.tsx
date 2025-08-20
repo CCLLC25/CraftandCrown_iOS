@@ -76,7 +76,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     };
 
     fetchDashboardData();
-  }, [user?.id, toast]);
+  }, [user?.id, isAdmin, toast]);
 
   // Define stats display configuration with navigation paths
   const statsConfig = [
