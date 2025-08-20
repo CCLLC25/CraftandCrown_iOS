@@ -261,8 +261,7 @@ export function MeetingTypesManager() {
             <DialogTrigger asChild>
               <Button onClick={resetForm} className="w-full sm:w-auto">
                 <Plus className="h-4 w-4 mr-2" />
-                <span className="sm:inline">Add Meeting Type</span>
-                <span className="sm:hidden">Add Type</span>
+                <span>Add Meeting Type</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] max-w-[95vw] max-h-[90vh] overflow-y-auto">
