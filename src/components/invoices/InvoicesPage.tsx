@@ -188,8 +188,8 @@ export function InvoicesPage() {
       const newInvoice: Invoice = {
         id: Math.random().toString(36).substr(2, 9),
         invoice_number: invoiceNumber,
-        project_id: data.project_id || undefined,
-        client_id: data.client_id || undefined,
+        project_id: (data.project_id === 'none' || !data.project_id) ? undefined : data.project_id,
+        client_id: (data.client_id === 'none' || !data.client_id) ? undefined : data.client_id,
         amount,
         tax_amount: taxAmount,
         total_amount: totalAmount,
@@ -198,8 +198,8 @@ export function InvoicesPage() {
         due_date: data.due_date,
         description: data.description,
         created_at: new Date().toISOString(),
-        project: projects.find(p => p.id === data.project_id),
-        client: clients.find(c => c.id === data.client_id),
+        project: (data.project_id === 'none' || !data.project_id) ? undefined : projects.find(p => p.id === data.project_id),
+        client: (data.client_id === 'none' || !data.client_id) ? undefined : clients.find(c => c.id === data.client_id),
       };
 
       if (editingInvoice) {
