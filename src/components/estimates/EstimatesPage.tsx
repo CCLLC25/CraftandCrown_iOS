@@ -149,27 +149,44 @@ export function EstimatesPage() {
     try {
       const selectedClient = clients.find(c => c.id === data.client_id);
 
-      const newEstimate: Estimate = {
-        id: Math.random().toString(36).substr(2, 9),
+      const estimateData = {
         estimate_number: data.simplywise_number,
         project_name: data.project_name,
         client_name: selectedClient ? selectedClient.name : data.client_name,
-        client_id: data.client_id || undefined,
+        client_id: data.client_id === 'new' || !data.client_id ? null : data.client_id,
         amount: parseFloat(data.amount),
         status: data.status,
-        created_at: new Date(),
-        description: data.description,
-        simplywise_url: data.simplywise_url || undefined,
+        description: data.description || null,
+        simplywise_url: data.simplywise_url || null,
       };
 
       if (editingEstimate) {
+        // Update existing estimate
+        const { data: updatedEstimate, error } = await supabase
+          .from('estimates')
+          .update(estimateData)
+          .eq('id', editingEstimate.id)
+          .select()
+          .single();
+
+        if (error) throw error;
+
         setEstimates(prev => prev.map(est =>
-          est.id === editingEstimate.id ? { ...newEstimate, id: editingEstimate.id } : est
+          est.id === editingEstimate.id ? updatedEstimate : est
         ));
         toast({ title: "Estimate updated successfully" });
       } else {
+        // Insert new estimate
+        const { data: newEstimate, error } = await supabase
+          .from('estimates')
+          .insert([estimateData])
+          .select()
+          .single();
+
+        if (error) throw error;
+
         setEstimates(prev => [newEstimate, ...prev]);
-        toast({ title: "Estimate logged successfully" });
+        toast({ title: "Estimate saved to database successfully" });
       }
 
       form.reset();
@@ -180,7 +197,7 @@ export function EstimatesPage() {
       console.error('Error saving estimate:', error);
       toast({
         title: "Error",
-        description: "Failed to save estimate",
+        description: "Failed to save estimate to database",
         variant: "destructive",
       });
     }
