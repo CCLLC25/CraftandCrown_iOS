@@ -178,8 +178,12 @@ export function EmergencyHelp() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Call our 24/7 emergency hotline
                 </p>
-                <Button variant="outline" className="w-full">
-                  Call (704) 555-HELP
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => window.location.href = 'tel:704-654-5883'}
+                >
+                  Call (704) 654-5883
                 </Button>
               </CardContent>
             </Card>
