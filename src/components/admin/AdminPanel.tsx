@@ -14,6 +14,7 @@ import { Calendar, CalendarDays, DollarSign, Users, Settings, Trash2, Edit, Plus
 import { supabase } from '@/lib/supabase';
 import { Project, User } from '@/types';
 import { format } from 'date-fns';
+import { ProjectEditDialog } from '@/components/projects/ProjectEditDialog';
 
 interface AdminStats {
   totalProjects: number;
@@ -51,6 +52,8 @@ export function AdminPanel() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [newStatus, setNewStatus] = useState('');
   const [statusNote, setStatusNote] = useState('');
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   // Redirect if not admin
   if (!isAdmin) {
@@ -431,11 +434,23 @@ export function AdminPanel() {
                         size="sm"
                         variant="outline"
                         onClick={() => {
+                          setEditingProject(project);
+                          setEditDialogOpen(true);
+                        }}
+                        title="Edit Project Details"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
                           setSelectedProject(project);
                           setNewStatus(project.status);
                         }}
+                        title="Change Status"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Settings className="h-4 w-4" />
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -639,6 +654,17 @@ export function AdminPanel() {
           </AlertDialogContent>
         </AlertDialog>
       )}
+
+      {/* Project Edit Dialog */}
+      <ProjectEditDialog
+        project={editingProject}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        onProjectUpdated={() => {
+          fetchAdminData();
+          setEditingProject(null);
+        }}
+      />
     </div>
   );
 }
