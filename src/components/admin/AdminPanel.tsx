@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { Project, User } from '@/types';
 import { format } from 'date-fns';
 import { ProjectEditDialog } from '@/components/projects/ProjectEditDialog';
+import { MeetingTypesManager } from './MeetingTypesManager';
 
 interface AdminStats {
   totalProjects: number;
@@ -396,6 +397,7 @@ export function AdminPanel() {
         <TabsList>
           <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="users">Users</TabsTrigger>
+          <TabsTrigger value="meetings">Meetings</TabsTrigger>
           <TabsTrigger value="actions">Quick Actions</TabsTrigger>
         </TabsList>
 
@@ -595,6 +597,10 @@ export function AdminPanel() {
           </div>
         </TabsContent>
 
+        <TabsContent value="meetings" className="space-y-4">
+          <MeetingTypesManager />
+        </TabsContent>
+
         <TabsContent value="actions" className="space-y-4">
           <h2 className="text-2xl font-bold">Recent Activities</h2>
           <div className="space-y-4">
@@ -609,7 +615,7 @@ export function AdminPanel() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <Badge 
+                      <Badge
                         variant={action.priority === 'high' ? 'default' : action.priority === 'medium' ? 'secondary' : 'outline'}
                       >
                         {action.priority}
