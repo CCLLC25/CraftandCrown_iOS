@@ -56,11 +56,39 @@ export const columns = ({ onEdit, onDelete, isAdmin }: ColumnsProps): ColumnDef<
     },
   },
   {
+    accessorKey: "progress_percentage",
+    header: "Progress",
+    cell: ({ row }) => {
+      const progress = row.getValue("progress_percentage") as number
+      return (
+        <div className="flex items-center space-x-2">
+          <div className="w-16 bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-primary h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+          <span className="text-sm text-muted-foreground">{progress}%</span>
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "description",
+    header: "Next Milestone",
+    cell: ({ row }) => {
+      const description = row.getValue("description") as string
+      const match = description?.match(/Next Milestone: (.+?)(?:\n|$)/)
+      const milestone = match ? match[1] : 'TBD'
+      return <span className="text-sm">{milestone}</span>
+    },
+  },
+  {
     accessorKey: "end_date",
     header: "End Date",
     cell: ({ row }) => {
       const date = row.getValue("end_date") as Date
-      return new Date(date).toLocaleDateString()
+      return date ? new Date(date).toLocaleDateString() : 'Not set'
     },
   },
   {
