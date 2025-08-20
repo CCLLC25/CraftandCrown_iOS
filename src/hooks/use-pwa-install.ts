@@ -27,12 +27,15 @@ export function usePwaInstall() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    // Show demo banner in development mode after 3 seconds
+    // Show demo banner in development mode after 3 seconds (but not on iOS)
     const isDev = import.meta.env.DEV;
-    if (isDev) {
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
+    if (isDev && !isIos) {
       const timer = setTimeout(() => {
         const dismissed = sessionStorage.getItem(PWA_PROMPT_DISMISSED_KEY);
-        if (!dismissed) {
+        const iosDismissed = sessionStorage.getItem('ios_prompt_dismissed');
+        if (!dismissed && !iosDismissed) {
           setIsPromptVisible(true);
         }
       }, 3000);
