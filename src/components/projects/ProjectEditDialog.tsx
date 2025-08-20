@@ -22,7 +22,11 @@ const projectEditSchema = z.object({
   start_date: z.string().optional(),
   end_date: z.string().optional(),
   next_milestone: z.string().optional(),
-  progress_percentage: z.string().optional(),
+  progress_percentage: z.string().optional().refine((val) => {
+    if (!val) return true;
+    const num = parseInt(val);
+    return !isNaN(num) && num >= 0 && num <= 100;
+  }, "Progress must be a number between 0 and 100"),
 });
 
 type ProjectEditFormValues = z.infer<typeof projectEditSchema>;
@@ -106,7 +110,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
           address: data.address || null,
           start_date: data.start_date || null,
           end_date: data.end_date || null,
-          progress_percentage: data.progress_percentage ? parseInt(data.progress_percentage) : 0,
+          progress_percentage: data.progress_percentage ? Math.min(100, Math.max(0, parseInt(data.progress_percentage))) : 0,
           updated_at: new Date().toISOString(),
         })
         .eq('id', project.id);
