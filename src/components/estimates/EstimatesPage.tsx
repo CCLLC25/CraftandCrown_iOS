@@ -648,7 +648,7 @@ export function EstimatesPage() {
                         </div>
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</p>
-                          <p className="text-sm text-muted-foreground">{estimate.project_name}</p>
+                          <p className="text-sm text-muted-foreground">{estimate.title?.includes(' - ') ? estimate.title.split(' - ').slice(1).join(' - ') : estimate.title || 'Unknown Project'}</p>
                         </div>
                       </div>
 
