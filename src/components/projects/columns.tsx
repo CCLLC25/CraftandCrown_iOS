@@ -24,10 +24,11 @@ const statusConfig = {
 interface ColumnsProps {
   onEdit: (project: Project) => void;
   onDelete: (projectId: string) => void;
+  onViewDetails?: (project: Project) => void;
   isAdmin: boolean;
 }
 
-export const columns = ({ onEdit, onDelete, isAdmin }: ColumnsProps): ColumnDef<Project>[] => [
+export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsProps): ColumnDef<Project>[] => [
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -120,7 +121,7 @@ export const columns = ({ onEdit, onDelete, isAdmin }: ColumnsProps): ColumnDef<
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => window.open(`/projects/${project.id}`, '_blank')}>
+            <DropdownMenuItem onClick={() => onViewDetails?.(project)}>
               <Eye className="h-4 w-4 mr-2" />
               View Details
             </DropdownMenuItem>
@@ -128,7 +129,7 @@ export const columns = ({ onEdit, onDelete, isAdmin }: ColumnsProps): ColumnDef<
               <Edit className="h-4 w-4 mr-2" />
               Edit Project
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => window.open(`/messages?project=${project.id}`, '_blank')}>
+            <DropdownMenuItem onClick={() => console.log('Navigate to messages for project:', project.id)}>
               <MessageSquare className="h-4 w-4 mr-2" />
               Send Message
             </DropdownMenuItem>
