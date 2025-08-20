@@ -196,7 +196,7 @@ function AppContent() {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard onNavigate={navigate} />} />
         <Route path="/projects/*" element={<ProjectsPage />} />
-        <Route path="/messages" element={<MessagesPage />} />
+        <Route path="/messages" element={<SimpleMessagesPage />} />
         <Route path="/meetings" element={<div className="p-6"><h1>Meetings</h1></div>} />
         <Route path="/emergency" element={<EmergencyHelp />} />
         <Route path="/estimates" element={<EstimatesPage />} />
