@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ProjectCard } from './ProjectCard';
-import { Project } from '@/types';
+import { Project, User } from '@/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { getDashboardStats, getDashboardActivity, getDashboardProjects, type DashboardStats, type DashboardActivity } from '@/lib/dashboard-service';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase';
 
 interface DashboardProps {
   onNavigate: (path: string) => void;
@@ -33,6 +34,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   });
   const [activity, setActivity] = useState<DashboardActivity[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,15 +43,26 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       
       try {
         // Fetch all dashboard data in parallel
-        const [statsData, activityData, projectsData] = await Promise.all([
+        const [statsData, activityData, projectsData, usersData] = await Promise.all([
           getDashboardStats(user?.id),
           getDashboardActivity(user?.id),
           getDashboardProjects(user?.id, 6),
+          supabase.from('profiles').select('*'),
         ]);
 
         setStats(statsData);
         setActivity(activityData);
         setProjects(projectsData);
+
+        // Map users data
+        const mappedUsers: User[] = (usersData.data || []).map(p => ({
+          id: p.id,
+          name: p.full_name || 'Unnamed User',
+          email: p.email || '',
+          role: (p.role as any) || 'client',
+          avatar: p.avatar_url || undefined,
+        }));
+        setUsers(mappedUsers);
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
         toast({
