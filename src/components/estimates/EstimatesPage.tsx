@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Download, MoreHorizontal, ExternalLink, Plus, Save, X } from 'lucide-react';
 import { faker } from '@faker-js/faker';
