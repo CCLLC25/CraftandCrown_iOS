@@ -16,7 +16,7 @@ export interface DashboardActivity {
   created_at: Date;
 }
 
-export const getDashboardStats = async (userId?: string): Promise<DashboardStats> => {
+export const getDashboardStats = async (_userId?: string): Promise<DashboardStats> => {
   try {
     // Get active projects count
     const { count: activeProjectsCount } = await supabase
