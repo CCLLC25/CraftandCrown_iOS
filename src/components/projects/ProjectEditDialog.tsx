@@ -96,23 +96,29 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
     setLoading(true);
     try {
       const updatedDescription = updateDescriptionWithMilestone(
-        data.description || '', 
+        data.description || '',
         data.next_milestone || ''
       );
 
+      // Prepare and validate update data
+      const updateData = {
+        name: data.name,
+        description: updatedDescription,
+        status: data.status,
+        budget: data.budget ? parseFloat(data.budget) : null,
+        address: data.address || null,
+        start_date: data.start_date || null,
+        end_date: data.end_date || null,
+        progress_percentage: data.progress_percentage ? Math.min(100, Math.max(0, parseInt(data.progress_percentage))) : 0,
+        updated_at: new Date().toISOString(),
+      };
+
+      console.log('Updating project with data:', updateData);
+      console.log('Project ID:', project.id);
+
       const { error } = await supabase
         .from('projects')
-        .update({
-          name: data.name,
-          description: updatedDescription,
-          status: data.status,
-          budget: data.budget ? parseFloat(data.budget) : null,
-          address: data.address || null,
-          start_date: data.start_date || null,
-          end_date: data.end_date || null,
-          progress_percentage: data.progress_percentage ? Math.min(100, Math.max(0, parseInt(data.progress_percentage))) : 0,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updateData)
         .eq('id', project.id);
 
       if (error) throw error;
