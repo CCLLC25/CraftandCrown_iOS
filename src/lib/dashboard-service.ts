@@ -188,6 +188,22 @@ function getPriorityFromStatus(status: string): 'high' | 'medium' | 'low' {
   }
 }
 
+function getPriorityFromActivityType(activityType: string): 'high' | 'medium' | 'low' {
+  switch (activityType) {
+    case 'payment_received':
+    case 'task_completed':
+      return 'high';
+    case 'status_changed':
+    case 'message_sent':
+      return 'medium';
+    case 'document_uploaded':
+    case 'created':
+    case 'updated':
+    default:
+      return 'low';
+  }
+}
+
 function getProgressFromStatus(status: string): number {
   switch (status) {
     case 'planning':
