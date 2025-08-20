@@ -22,7 +22,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { SignUpPage } from './components/auth/SignUpPage';
 import { UpdatePasswordPage } from './components/auth/UpdatePasswordPage';
 import { AdminPanel } from './components/admin/AdminPanel';
-import { MeetingsPage } from './components/meetings/MeetingsPage';
+import { CalendlyMeetingsPage } from './components/meetings/CalendlyMeetingsPage';
 import { InvoicesPage } from './components/invoices/InvoicesPage';
 import { useToast } from './hooks/use-toast';
 import { PwaInstallBanner } from './components/auth/PwaInstallBanner';
@@ -200,7 +200,7 @@ function AppContent() {
         <Route path="/dashboard" element={<Dashboard onNavigate={navigate} />} />
         <Route path="/projects/*" element={<ProjectsPage />} />
         <Route path="/messages" element={<SimpleMessagesPage />} />
-        <Route path="/meetings" element={<MeetingsPage />} />
+        <Route path="/meetings" element={<CalendlyMeetingsPage />} />
         <Route path="/emergency" element={<EmergencyHelp />} />
         <Route path="/estimates" element={<EstimatesPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
