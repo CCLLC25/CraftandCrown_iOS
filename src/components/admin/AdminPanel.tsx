@@ -411,25 +411,24 @@ export function AdminPanel() {
             </Button>
           </div>
 
-          <div className="grid gap-4">
+          <div className="grid gap-6">
             {projects.map((project) => (
-              <Card key={project.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-1">
-                      <CardTitle className="flex items-center gap-2">
+              <Card key={project.id} className="overflow-hidden">
+                <CardHeader className="bg-muted/50">
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-3">
                         {getStatusIcon(project.status)}
-                        {project.name}
-                      </CardTitle>
-                      <CardDescription>
-                        Client: {project.client?.full_name || 'No client assigned'} • 
-                        Budget: ${project.budget?.toLocaleString() || '0'}
+                        <CardTitle className="text-xl">{project.name}</CardTitle>
+                        <Badge variant={getStatusBadgeVariant(project.status)} className="text-xs">
+                          {project.status.replace('_', ' ')}
+                        </Badge>
+                      </div>
+                      <CardDescription className="text-base">
+                        <span className="font-medium">Client:</span> {project.client?.full_name || 'No client assigned'}
                       </CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
-                      <Badge variant={getStatusBadgeVariant(project.status)}>
-                        {project.status.replace('_', ' ')}
-                      </Badge>
                       <Button
                         size="sm"
                         variant="outline"
@@ -438,8 +437,10 @@ export function AdminPanel() {
                           setEditDialogOpen(true);
                         }}
                         title="Edit Project Details"
+                        className="h-9 px-3"
                       >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                       <Button
                         size="sm"
@@ -449,12 +450,14 @@ export function AdminPanel() {
                           setNewStatus(project.status);
                         }}
                         title="Change Status"
+                        className="h-9 px-3"
                       >
-                        <Settings className="h-4 w-4" />
+                        <Settings className="h-4 w-4 mr-1" />
+                        Status
                       </Button>
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button size="sm" variant="destructive">
+                          <Button size="sm" variant="destructive" className="h-9 px-3">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </AlertDialogTrigger>
@@ -479,29 +482,43 @@ export function AdminPanel() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <span className="text-muted-foreground">Start Date:</span>
-                      <p>{project.start_date ? format(new Date(project.start_date), 'MMM dd, yyyy') : 'Not set'}</p>
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-4">
+                    <div className="space-y-1">
+                      <span className="text-sm font-medium text-muted-foreground">Budget</span>
+                      <p className="text-lg font-semibold text-green-600">
+                        ${project.budget?.toLocaleString() || '0'}
+                      </p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">End Date:</span>
-                      <p>{project.end_date ? format(new Date(project.end_date), 'MMM dd, yyyy') : 'Not set'}</p>
+                    <div className="space-y-1">
+                      <span className="text-sm font-medium text-muted-foreground">Start Date</span>
+                      <p className="text-sm">
+                        {project.start_date ? format(new Date(project.start_date), 'MMM dd, yyyy') : 'Not set'}
+                      </p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">Address:</span>
-                      <p>{project.address || 'Not specified'}</p>
+                    <div className="space-y-1">
+                      <span className="text-sm font-medium text-muted-foreground">End Date</span>
+                      <p className="text-sm">
+                        {project.end_date ? format(new Date(project.end_date), 'MMM dd, yyyy') : 'Not set'}
+                      </p>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground">Last Updated:</span>
-                      <p>{format(new Date(project.updated_at), 'MMM dd, yyyy')}</p>
+                    <div className="space-y-1">
+                      <span className="text-sm font-medium text-muted-foreground">Last Updated</span>
+                      <p className="text-sm">{format(new Date(project.updated_at), 'MMM dd, yyyy')}</p>
                     </div>
                   </div>
+
+                  {project.address && (
+                    <div className="mb-4 p-3 bg-muted/30 rounded-lg">
+                      <span className="text-sm font-medium text-muted-foreground">Address</span>
+                      <p className="text-sm mt-1">{project.address}</p>
+                    </div>
+                  )}
+
                   {project.description && (
-                    <div className="mt-3">
-                      <span className="text-muted-foreground">Description:</span>
-                      <p className="text-sm mt-1">{project.description}</p>
+                    <div className="p-3 bg-muted/30 rounded-lg">
+                      <span className="text-sm font-medium text-muted-foreground">Description</span>
+                      <p className="text-sm mt-1 whitespace-pre-wrap">{project.description}</p>
                     </div>
                   )}
                 </CardContent>
