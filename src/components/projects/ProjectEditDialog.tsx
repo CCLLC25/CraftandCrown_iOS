@@ -135,9 +135,23 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
       onOpenChange(false);
     } catch (error) {
       console.error('Error updating project:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
+
+      // Extract meaningful error message
+      let errorMessage = "Failed to update project details.";
+      if (error && typeof error === 'object') {
+        if ('message' in error && error.message) {
+          errorMessage = error.message;
+        } else if ('details' in error && error.details) {
+          errorMessage = error.details;
+        } else if ('hint' in error && error.hint) {
+          errorMessage = error.hint;
+        }
+      }
+
       toast({
         title: "Error",
-        description: "Failed to update project details.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
