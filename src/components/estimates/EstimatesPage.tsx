@@ -160,6 +160,7 @@ export function EstimatesPage() {
     setEditingEstimate(estimate);
     form.reset({
       simplywise_number: estimate.estimate_number,
+      client_id: estimate.client_id || '',
       client_name: estimate.client_name,
       project_name: estimate.project_name,
       amount: estimate.amount.toString(),
