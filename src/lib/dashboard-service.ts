@@ -16,31 +16,60 @@ export interface DashboardActivity {
   created_at: Date;
 }
 
-export const getDashboardStats = async (_userId?: string): Promise<DashboardStats> => {
+export const getDashboardStats = async (userId?: string, isAdmin?: boolean): Promise<DashboardStats> => {
   try {
-    // Get active projects count
-    const { count: activeProjectsCount } = await supabase
+    // For admins, show all data. For clients, filter by their user ID
+    let projectsQuery = supabase
       .from('projects')
       .select('*', { count: 'exact', head: true })
       .in('status', ['planning', 'in_progress']);
 
+    if (!isAdmin && userId) {
+      projectsQuery = projectsQuery.eq('client_id', userId);
+    }
+
+    const { count: activeProjectsCount } = await projectsQuery;
+
     // Get upcoming tasks count (pending and in_progress tasks)
-    const { count: upcomingTasksCount } = await supabase
+    let tasksQuery = supabase
       .from('tasks')
       .select('*', { count: 'exact', head: true })
       .in('status', ['pending', 'in_progress']);
 
+    if (!isAdmin && userId) {
+      // For clients, only show tasks from their projects
+      tasksQuery = tasksQuery.in('project_id',
+        supabase.from('projects').select('id').eq('client_id', userId)
+      );
+    }
+
+    const { count: upcomingTasksCount } = await tasksQuery;
+
     // Get pending invoices count
-    const { count: pendingInvoicesCount } = await supabase
+    let invoicesQuery = supabase
       .from('invoices')
       .select('*', { count: 'exact', head: true })
       .in('status', ['draft', 'sent']);
 
+    if (!isAdmin && userId) {
+      // For clients, only show invoices for their projects
+      invoicesQuery = invoicesQuery.in('project_id',
+        supabase.from('projects').select('id').eq('client_id', userId)
+      );
+    }
+
+    const { count: pendingInvoicesCount } = await invoicesQuery;
+
     // Get unread messages count
-    const { count: unreadMessagesCount } = await supabase
+    let messagesQuery = supabase
       .from('messages')
       .select('*', { count: 'exact', head: true })
       .eq('is_read', false);
+
+    if (!isAdmin && userId) {
+      // For clients, only show messages sent to them
+      messagesQuery = messagesQuery.eq('recipient_id', userId);
+    }
 
     const stats: DashboardStats = {
       activeProjects: activeProjectsCount || 0,
