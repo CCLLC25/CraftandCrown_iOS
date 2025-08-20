@@ -247,9 +247,9 @@ export function MeetingTypesManager() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex-1">
+            <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
               <Calendar className="h-5 w-5" />
               Meeting Types & Pricing
             </CardTitle>
@@ -259,9 +259,10 @@ export function MeetingTypesManager() {
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={resetForm}>
+              <Button onClick={resetForm} className="w-full sm:w-auto">
                 <Plus className="h-4 w-4 mr-2" />
-                Add Meeting Type
+                <span className="sm:inline">Add Meeting Type</span>
+                <span className="sm:hidden">Add Type</span>
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px] max-w-[95vw] max-h-[90vh] overflow-y-auto">
