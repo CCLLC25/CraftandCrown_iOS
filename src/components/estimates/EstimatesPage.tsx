@@ -147,6 +147,13 @@ export function EstimatesPage() {
     setEditingEstimate(null);
   };
 
+  const updateEstimateStatus = (estimateId: string, newStatus: 'draft' | 'sent' | 'approved' | 'rejected') => {
+    setEstimates(prev => prev.map(est =>
+      est.id === estimateId ? { ...est, status: newStatus } : est
+    ));
+    toast({ title: `Estimate status updated to ${newStatus}` });
+  };
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       <motion.div
