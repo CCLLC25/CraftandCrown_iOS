@@ -102,7 +102,10 @@ export function EstimatesPage() {
         // Load estimates from Supabase
         const { data: estimatesData, error: estimatesError } = await supabase
           .from('estimates')
-          .select('*')
+          .select(`
+            *,
+            client:profiles(id, full_name, email)
+          `)
           .order('created_at', { ascending: false });
 
         if (estimatesError) {
