@@ -168,10 +168,15 @@ export function CalendlyMeetingsPage() {
   };
 
   useEffect(() => {
-    // Load saved Calendly URL
+    // Load saved Calendly URL or use default
     const savedUrl = localStorage.getItem('calendlyUrl');
     if (savedUrl) {
       setCalendlyUrl(savedUrl);
+    } else {
+      // Set your default Calendly URL
+      const defaultUrl = 'https://calendly.com/craftandcrownllc/new-meeting';
+      setCalendlyUrl(defaultUrl);
+      localStorage.setItem('calendlyUrl', defaultUrl);
     }
 
     // Load meeting types
