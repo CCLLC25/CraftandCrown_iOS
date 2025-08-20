@@ -42,14 +42,19 @@ export interface Task {
 }
 
 export interface Message {
-  id: number;
+  id: string;
   project_id: string;
-  user_id: string;
+  sender_id: string | null;
   content: string;
-  created_at: string;
-  author?: {
+  message_type: 'text' | 'image' | 'file' | 'system';
+  attachment_url?: string;
+  is_read: boolean;
+  created_at: Date;
+  sender?: {
+    id: string;
     name: string;
-    avatar?: string;
+    email: string;
+    role: string;
   };
 }
 
