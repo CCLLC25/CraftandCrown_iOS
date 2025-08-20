@@ -23,7 +23,7 @@ interface HeaderProps {
 }
 
 export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAdmin } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [notifications, setNotifications] = useState(3);
   const [notificationsDialogOpen, setNotificationsDialogOpen] = useState(false);
