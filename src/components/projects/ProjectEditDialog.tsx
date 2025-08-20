@@ -107,7 +107,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         data.next_milestone || ''
       );
 
-      // Prepare and validate update data
+      // Prepare and validate update data (excluding progress_percentage since column doesn't exist)
       const updateData = {
         name: data.name,
         description: updatedDescription,
@@ -116,12 +116,6 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         address: data.address || null,
         start_date: data.start_date || null,
         end_date: data.end_date || null,
-        progress_percentage: (() => {
-          if (!data.progress_percentage) return 0;
-          const parsed = parseInt(data.progress_percentage);
-          if (isNaN(parsed)) return 0;
-          return Math.min(100, Math.max(0, parsed));
-        })(),
         updated_at: new Date().toISOString(),
       };
 
