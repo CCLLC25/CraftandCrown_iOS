@@ -141,7 +141,7 @@ export function EstimatesPage() {
       description: estimate.description || '',
       simplywise_url: estimate.simplywise_url || '',
     });
-    setShowQuickEntry(true);
+    setShowEditDialog(true);
   };
 
   const handleCancel = () => {
