@@ -264,34 +264,36 @@ export function MeetingTypesManager() {
                 Add Meeting Type
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-[500px] max-w-[95vw] max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>
+                <DialogTitle className="text-lg sm:text-xl">
                   {editingType ? 'Edit Meeting Type' : 'Add New Meeting Type'}
                 </DialogTitle>
-                <DialogDescription>
+                <DialogDescription className="text-sm">
                   Configure the details for this meeting type
                 </DialogDescription>
               </DialogHeader>
               
-              <div className="space-y-4">
+              <div className="space-y-4 px-1">
                 <div>
-                  <Label htmlFor="title">Meeting Title *</Label>
+                  <Label htmlFor="title" className="text-sm font-medium">Meeting Title *</Label>
                   <Input
                     id="title"
                     value={formData.title}
                     onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
                     placeholder="e.g., Initial Consultation"
+                    className="mt-1"
                   />
                 </div>
 
                 <div>
-                  <Label htmlFor="description">Description *</Label>
+                  <Label htmlFor="description" className="text-sm font-medium">Description *</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                     placeholder="Brief description of what this meeting includes"
+                    className="mt-1 min-h-[80px]"
                   />
                 </div>
 
