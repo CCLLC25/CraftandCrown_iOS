@@ -8,6 +8,7 @@ import { Project, User } from '@/types';
 import { columns } from './columns';
 import { DataTable } from './data-table';
 import { ProjectForm } from './ProjectForm';
+import { ProjectEditDialog } from './ProjectEditDialog';
 import { UserForm } from '@/components/users/UserForm';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { supabase } from '@/lib/supabase';
@@ -24,6 +25,8 @@ export function ProjectsPage() {
   const [isProjectSheetOpen, setIsProjectSheetOpen] = useState(false);
   const [isUserSheetOpen, setIsUserSheetOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | undefined>(undefined);
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const fetchUsersAndProjects = async () => {
     setLoading(true);
@@ -87,8 +90,8 @@ export function ProjectsPage() {
   };
 
   const handleEdit = (project: Project) => {
-    setSelectedProject(project);
-    setIsProjectSheetOpen(true);
+    setEditingProject(project);
+    setEditDialogOpen(true);
   };
 
   const handleDelete = async (projectId: string) => {
@@ -205,6 +208,17 @@ export function ProjectsPage() {
           />
         </SheetContent>
       </Sheet>
+
+      {/* Project Edit Dialog */}
+      <ProjectEditDialog
+        project={editingProject}
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        onProjectUpdated={() => {
+          fetchUsersAndProjects();
+          setEditingProject(null);
+        }}
+      />
     </div>
   );
 }
