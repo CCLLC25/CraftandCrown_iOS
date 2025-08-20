@@ -88,6 +88,8 @@ export interface Estimate {
   amount: number;
   status: 'draft' | 'sent' | 'approved' | 'rejected';
   created_at: Date;
+  description?: string;
+  simplywise_url?: string;
 }
 
 export interface Invoice {
