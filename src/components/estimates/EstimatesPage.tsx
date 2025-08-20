@@ -625,7 +625,7 @@ export function EstimatesPage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold text-sm text-muted-foreground">ESTIMATE</p>
-                          <p className="font-bold text-lg">{estimate.estimate_number}</p>
+                          <p className="font-bold text-lg">{estimate.title?.split(' - ')[0] || estimate.title || 'N/A'}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">AMOUNT</p>
