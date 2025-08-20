@@ -72,8 +72,9 @@ const SIMPLYWISE_URL = 'https://craftcrown.simplywise.com';
 
 export function EstimatesPage() {
   const { toast } = useToast();
-  const [estimates, setEstimates] = useState(() => generateMockEstimates());
+  const [estimates, setEstimates] = useState<Estimate[]>([]);
   const [clients, setClients] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showQuickEntry, setShowQuickEntry] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingEstimate, setEditingEstimate] = useState<Estimate | null>(null);
