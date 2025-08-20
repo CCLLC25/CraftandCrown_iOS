@@ -204,17 +204,26 @@ export function EstimatesPage() {
     }
   };
 
-  const handleEdit = (estimate: Estimate) => {
+  const handleEdit = (estimate: any) => {
     setEditingEstimate(estimate);
+
+    // Parse the title to extract estimate number and project name
+    const titleParts = estimate.title?.split(' - ') || ['', ''];
+    const estimateNumber = titleParts[0] || estimate.title || '';
+    const projectName = titleParts[1] || 'Unknown Project';
+
+    // Extract client name from linked client or description
+    const clientName = estimate.client?.full_name || 'Unknown Client';
+
     form.reset({
-      simplywise_number: estimate.estimate_number,
+      simplywise_number: estimateNumber,
       client_id: estimate.client_id || '',
-      client_name: estimate.client_name,
-      project_name: estimate.project_name,
-      amount: estimate.amount.toString(),
-      status: estimate.status,
+      client_name: clientName,
+      project_name: projectName,
+      amount: estimate.total_amount?.toString() || '0',
+      status: estimate.status || 'draft',
       description: estimate.description || '',
-      simplywise_url: estimate.simplywise_url || '',
+      simplywise_url: estimate.notes || '',
     });
     setShowEditDialog(true);
   };
