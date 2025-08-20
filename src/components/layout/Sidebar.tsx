@@ -78,6 +78,10 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
               >
                 <img src="https://i.imgur.com/r1102ya.png" alt="Craft & Crown Logo" className="h-12 w-auto max-w-[140px]" />
               </motion.div>
+              <div>
+                <h2 className="text-lg font-semibold">Craft & Crown</h2>
+                <p className="text-xs text-muted-foreground">Premium Contracting</p>
+              </div>
             </div>
             <Button
               variant="ghost"
