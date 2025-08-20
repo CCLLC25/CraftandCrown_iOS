@@ -629,7 +629,7 @@ export function EstimatesPage() {
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">AMOUNT</p>
-                          <p className="font-bold text-lg text-green-600">${estimate.amount.toLocaleString()}</p>
+                          <p className="font-bold text-lg text-green-600">${(estimate.total_amount || 0).toLocaleString()}</p>
                         </div>
                       </div>
 
