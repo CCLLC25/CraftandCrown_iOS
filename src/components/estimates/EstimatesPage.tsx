@@ -68,10 +68,83 @@ const statusConfig = {
 const SIMPLYWISE_URL = 'https://craftcrown.simplywise.com';
 
 export function EstimatesPage() {
-  const estimates = generateMockEstimates();
+  const { toast } = useToast();
+  const [estimates, setEstimates] = useState(() => generateMockEstimates());
+  const [showQuickEntry, setShowQuickEntry] = useState(false);
+  const [editingEstimate, setEditingEstimate] = useState<Estimate | null>(null);
+
+  const form = useForm<EstimateFormValues>({
+    resolver: zodResolver(estimateFormSchema),
+    defaultValues: {
+      simplywise_number: '',
+      client_name: '',
+      project_name: '',
+      amount: '',
+      status: 'draft',
+      description: '',
+      simplywise_url: '',
+    },
+  });
 
   const openSimplywise = () => {
     window.open(SIMPLYWISE_URL, '_blank', 'noopener,noreferrer');
+  };
+
+  const onSubmit = async (data: EstimateFormValues) => {
+    try {
+      const newEstimate: Estimate = {
+        id: Math.random().toString(36).substr(2, 9),
+        estimate_number: data.simplywise_number,
+        project_name: data.project_name,
+        client_name: data.client_name,
+        amount: parseFloat(data.amount),
+        status: data.status,
+        created_at: new Date(),
+        description: data.description,
+        simplywise_url: data.simplywise_url || undefined,
+      };
+
+      if (editingEstimate) {
+        setEstimates(prev => prev.map(est =>
+          est.id === editingEstimate.id ? { ...newEstimate, id: editingEstimate.id } : est
+        ));
+        toast({ title: "Estimate updated successfully" });
+      } else {
+        setEstimates(prev => [newEstimate, ...prev]);
+        toast({ title: "Estimate logged successfully" });
+      }
+
+      form.reset();
+      setShowQuickEntry(false);
+      setEditingEstimate(null);
+    } catch (error) {
+      console.error('Error saving estimate:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save estimate",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleEdit = (estimate: Estimate) => {
+    setEditingEstimate(estimate);
+    form.reset({
+      simplywise_number: estimate.estimate_number,
+      client_name: estimate.client_name,
+      project_name: estimate.project_name,
+      amount: estimate.amount.toString(),
+      status: estimate.status,
+      description: estimate.description || '',
+      simplywise_url: estimate.simplywise_url || '',
+    });
+    setShowQuickEntry(true);
+  };
+
+  const handleCancel = () => {
+    form.reset();
+    setShowQuickEntry(false);
+    setEditingEstimate(null);
   };
 
   return (
