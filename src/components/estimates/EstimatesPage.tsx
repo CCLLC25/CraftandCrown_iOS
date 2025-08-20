@@ -546,7 +546,7 @@ export function EstimatesPage() {
                 <TableBody>
                   {estimates.map((estimate) => (
                     <TableRow key={estimate.id}>
-                      <TableCell className="font-medium">{estimate.estimate_number}</TableCell>
+                      <TableCell className="font-medium">{estimate.title?.split(' - ')[0] || estimate.title || 'N/A'}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {estimate.client_name}
