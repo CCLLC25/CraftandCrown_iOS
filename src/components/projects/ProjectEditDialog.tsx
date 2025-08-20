@@ -22,6 +22,7 @@ const projectEditSchema = z.object({
   start_date: z.string().optional(),
   end_date: z.string().optional(),
   next_milestone: z.string().optional(),
+  progress_percentage: z.string().optional(),
 });
 
 type ProjectEditFormValues = z.infer<typeof projectEditSchema>;
@@ -48,6 +49,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
       start_date: project?.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
       end_date: project?.end_date ? new Date(project.end_date).toISOString().split('T')[0] : '',
       next_milestone: '', // We'll store this in description for now
+      progress_percentage: project?.progress_percentage?.toString() || '0',
     },
   });
 
@@ -63,6 +65,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         start_date: project.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
         end_date: project.end_date ? new Date(project.end_date).toISOString().split('T')[0] : '',
         next_milestone: extractNextMilestone(project.description || ''),
+        progress_percentage: project.progress_percentage?.toString() || '0',
       });
     }
   }, [project, form]);
@@ -103,6 +106,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
           address: data.address || null,
           start_date: data.start_date || null,
           end_date: data.end_date || null,
+          progress_percentage: data.progress_percentage ? parseInt(data.progress_percentage) : 0,
           updated_at: new Date().toISOString(),
         })
         .eq('id', project.id);
@@ -209,7 +213,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
               )}
             />
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <FormField
                 control={form.control}
                 name="budget"
@@ -218,6 +222,26 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
                     <FormLabel>Budget</FormLabel>
                     <FormControl>
                       <Input placeholder="0.00" type="number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="progress_percentage"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Progress %</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="0-100"
+                        type="number"
+                        min="0"
+                        max="100"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
