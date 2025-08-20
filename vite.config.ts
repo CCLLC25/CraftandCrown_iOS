@@ -8,6 +8,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true
+      },
       includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
       manifest: {
         name: 'Craft & Crown Portal',
@@ -18,19 +23,20 @@ export default defineConfig({
         display: 'standalone',
         scope: '/',
         start_url: '/',
+        version: '2.0.0', // Increment to force manifest update
         icons: [
           {
-            src: 'https://i.imgur.com/drQkjm3.png',
+            src: 'https://i.imgur.com/drQkjm3.png?v=2.0',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: 'https://i.imgur.com/drQkjm3.png',
+            src: 'https://i.imgur.com/drQkjm3.png?v=2.0',
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: 'https://i.imgur.com/drQkjm3.png',
+            src: 'https://i.imgur.com/drQkjm3.png?v=2.0',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',
