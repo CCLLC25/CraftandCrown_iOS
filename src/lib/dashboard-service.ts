@@ -71,6 +71,8 @@ export const getDashboardStats = async (userId?: string, isAdmin?: boolean): Pro
       messagesQuery = messagesQuery.eq('recipient_id', userId);
     }
 
+    const { count: unreadMessagesCount } = await messagesQuery;
+
     const stats: DashboardStats = {
       activeProjects: activeProjectsCount || 0,
       upcomingTasks: upcomingTasksCount || 0,
