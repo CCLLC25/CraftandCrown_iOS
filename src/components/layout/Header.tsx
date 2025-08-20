@@ -62,14 +62,13 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
             <motion.div
               whileHover={{
                 scale: 1.08,
-                rotate: [0, -2, 2, 0],
-                y: [-2, 0, -2],
+                rotate: 2,
+                y: -2,
               }}
               transition={{
                 type: 'spring',
                 stiffness: 260,
-                damping: 20,
-                duration: 0.6
+                damping: 20
               }}
               className="flex-shrink-0"
             >
