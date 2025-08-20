@@ -95,25 +95,51 @@ export const getDashboardStats = async (userId?: string, isAdmin?: boolean): Pro
 
 export const getDashboardActivity = async (userId?: string, isAdmin?: boolean): Promise<DashboardActivity[]> => {
   try {
-    // Get recent project activities from the activity log
-    let activitiesQuery = supabase
-      .from('project_activities')
-      .select(`
-        id,
-        description,
-        activity_type,
-        created_at,
-        project:projects(name, client_id)
-      `)
-      .order('created_at', { ascending: false })
-      .limit(5);
+    let recentActivities;
 
-    // For clients, only show activities from their projects
     if (!isAdmin && userId) {
-      activitiesQuery = activitiesQuery.eq('project.client_id', userId);
-    }
+      // For clients, first get their project IDs, then filter activities
+      const { data: userProjects } = await supabase
+        .from('projects')
+        .select('id')
+        .eq('client_id', userId);
 
-    const { data: recentActivities } = await activitiesQuery;
+      const projectIds = userProjects?.map(p => p.id) || [];
+
+      if (projectIds.length === 0) {
+        return []; // No projects for this user
+      }
+
+      const { data: activities } = await supabase
+        .from('project_activities')
+        .select(`
+          id,
+          description,
+          activity_type,
+          created_at,
+          project:projects(name)
+        `)
+        .in('project_id', projectIds)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      recentActivities = activities;
+    } else {
+      // For admins, show all activities
+      const { data: activities } = await supabase
+        .from('project_activities')
+        .select(`
+          id,
+          description,
+          activity_type,
+          created_at,
+          project:projects(name)
+        `)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      recentActivities = activities;
+    }
 
     if (!recentActivities) return [];
 
