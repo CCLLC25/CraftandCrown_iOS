@@ -37,6 +37,7 @@ import { supabase } from '@/lib/supabase';
 // Form schema for manual entry
 const estimateFormSchema = z.object({
   simplywise_number: z.string().min(1, 'SimplyWise estimate number is required'),
+  client_id: z.string().optional(),
   client_name: z.string().min(1, 'Client name is required'),
   project_name: z.string().min(1, 'Project name is required'),
   amount: z.string().min(1, 'Amount is required'),
