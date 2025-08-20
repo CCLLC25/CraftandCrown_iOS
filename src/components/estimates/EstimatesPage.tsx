@@ -638,7 +638,7 @@ export function EstimatesPage() {
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Client</p>
                           <div className="flex items-center gap-2">
-                            <p className="font-medium">{estimate.client_name}</p>
+                            <p className="font-medium">{estimate.client?.full_name || 'No Client Assigned'}</p>
                             {estimate.client_id && (
                               <Badge variant="secondary" className="text-xs">
                                 Registered
