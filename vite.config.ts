@@ -20,17 +20,17 @@ export default defineConfig({
         start_url: '/',
         icons: [
           {
-            src: 'https://i.imgur.com/tR4yJXo.png',
+            src: 'https://i.imgur.com/drQkjm3.png',
             sizes: '192x192',
             type: 'image/png',
           },
           {
-            src: 'https://i.imgur.com/tR4yJXo.png',
+            src: 'https://i.imgur.com/drQkjm3.png',
             sizes: '512x512',
             type: 'image/png',
           },
           {
-            src: 'https://i.imgur.com/tR4yJXo.png',
+            src: 'https://i.imgur.com/drQkjm3.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable',
