@@ -158,9 +158,16 @@ export function EstimatesPage() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Estimates</h1>
             <p className="text-muted-foreground">
-              Create, manage, and track all your project estimates.
+              Create estimates with SimplyWise, then log them here for tracking.
             </p>
           </div>
+          <Button
+            onClick={() => setShowQuickEntry(!showQuickEntry)}
+            className={showQuickEntry ? 'variant-outline' : ''}
+          >
+            {showQuickEntry ? <X className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+            {showQuickEntry ? 'Cancel' : 'Log Estimate'}
+          </Button>
         </div>
       </motion.div>
 
