@@ -36,6 +36,7 @@ export const getDashboardStats = async (_userId?: string): Promise<DashboardStat
     return stats;
   } catch (error) {
     console.error('Error fetching dashboard stats:', error);
+    console.error('Error details:', JSON.stringify(error, null, 2));
     return {
       activeProjects: 0,
       upcomingTasks: 0,
