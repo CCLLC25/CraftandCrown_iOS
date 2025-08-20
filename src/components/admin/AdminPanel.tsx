@@ -660,6 +660,7 @@ export function AdminPanel() {
         project={editingProject}
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
+        users={users}
         onProjectUpdated={() => {
           fetchAdminData();
           setEditingProject(null);

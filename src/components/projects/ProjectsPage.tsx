@@ -273,6 +273,7 @@ export function ProjectsPage() {
         project={editingProject}
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
+        users={users}
         onProjectUpdated={() => {
           fetchUsersAndProjects();
           setEditingProject(null);
