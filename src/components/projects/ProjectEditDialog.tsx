@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
-import { Project } from '@/types';
+import { Project, User } from '@/types';
 
 const projectEditSchema = z.object({
   name: z.string().min(3, "Project name must be at least 3 characters."),
@@ -253,14 +253,40 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
 
             <FormField
               control={form.control}
+              name="client_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Client</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a client" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="">No Client Assigned</SelectItem>
+                      {users.filter(u => u.role === 'client').map((user) => (
+                        <SelectItem key={user.id} value={user.id}>
+                          {user.name} ({user.email})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
               name="next_milestone"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Next Milestone</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder="e.g., Foundation Complete, Framing Done, Electrical Rough-in" 
-                      {...field} 
+                    <Input
+                      placeholder="e.g., Foundation Complete, Framing Done, Electrical Rough-in"
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
