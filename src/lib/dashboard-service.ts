@@ -64,25 +64,31 @@ export const getDashboardStats = async (_userId?: string): Promise<DashboardStat
 
 export const getDashboardActivity = async (_userId?: string): Promise<DashboardActivity[]> => {
   try {
-    // Get recent project updates as activity
-    const { data: recentProjects } = await supabase
-      .from('projects')
-      .select('id, name, updated_at, status, client:profiles(full_name)')
-      .order('updated_at', { ascending: false })
+    // Get recent project activities from the activity log
+    const { data: recentActivities } = await supabase
+      .from('project_activities')
+      .select(`
+        id,
+        description,
+        activity_type,
+        created_at,
+        project:projects(name)
+      `)
+      .order('created_at', { ascending: false })
       .limit(5);
 
-    if (!recentProjects) return [];
+    if (!recentActivities) return [];
 
-    const activities: DashboardActivity[] = recentProjects.map((project: any) => {
-      const timeAgo = getTimeAgo(new Date(project.updated_at));
-      
+    const activities: DashboardActivity[] = recentActivities.map((activity: any) => {
+      const timeAgo = getTimeAgo(new Date(activity.created_at));
+
       return {
-        id: project.id,
-        action: `Project status updated to ${project.status.replace('_', ' ')}`,
-        project: project.name,
+        id: activity.id,
+        action: activity.description,
+        project: activity.project?.name || 'Unknown Project',
         time: timeAgo,
-        priority: getPriorityFromStatus(project.status),
-        created_at: new Date(project.updated_at),
+        priority: getPriorityFromActivityType(activity.activity_type),
+        created_at: new Date(activity.created_at),
       };
     });
 
@@ -90,7 +96,29 @@ export const getDashboardActivity = async (_userId?: string): Promise<DashboardA
   } catch (error) {
     console.error('Error fetching dashboard activity:', error);
     console.error('Activity error details:', JSON.stringify(error, null, 2));
-    return [];
+
+    // Fallback to project updates if activity log fails
+    try {
+      const { data: recentProjects } = await supabase
+        .from('projects')
+        .select('id, name, updated_at, status')
+        .order('updated_at', { ascending: false })
+        .limit(3);
+
+      if (!recentProjects) return [];
+
+      return recentProjects.map((project: any) => ({
+        id: project.id,
+        action: `Project status: ${project.status.replace('_', ' ')}`,
+        project: project.name,
+        time: getTimeAgo(new Date(project.updated_at)),
+        priority: getPriorityFromStatus(project.status),
+        created_at: new Date(project.updated_at),
+      }));
+    } catch (fallbackError) {
+      console.error('Fallback activity fetch also failed:', fallbackError);
+      return [];
+    }
   }
 };
 
