@@ -558,7 +558,7 @@ export function EstimatesPage() {
                         </div>
                       </TableCell>
                       <TableCell>{estimate.project_name}</TableCell>
-                      <TableCell className="text-right">${estimate.amount.toLocaleString()}</TableCell>
+                      <TableCell className="text-right">${(estimate.total_amount || 0).toLocaleString()}</TableCell>
                       <TableCell className="text-center">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
