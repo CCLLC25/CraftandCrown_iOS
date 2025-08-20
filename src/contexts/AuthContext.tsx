@@ -20,34 +20,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const handleUserSession = (session: Session | null) => {
+  const handleUserSession = async (session: Session | null) => {
     if (session?.user) {
       const supabaseUser = session.user;
-      
-      const adminEmails = ['admin@craftandcrownllc.com', 'kyle.balder@craftandcrownllc.com'];
 
-      // Get role from profile or fallback to email check
-      const profileRole = supabaseUser.user_metadata.profile_role ||
-                         supabaseUser.user_metadata.role;
+      try {
+        // Fetch user profile from database to get actual role
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role, full_name, email')
+          .eq('id', supabaseUser.id)
+          .single();
 
-      let userRole: string;
-      if (adminEmails.includes(supabaseUser.email || '') || profileRole === 'ADMIN') {
-        userRole = 'admin';
-      } else if (profileRole === 'USER') {
-        userRole = 'client';
-      } else {
-        userRole = 'client'; // default fallback
+        const adminEmails = ['admin@craftandcrownllc.com', 'kyle.balder@craftandcrownllc.com'];
+
+        let userRole: string;
+        if (adminEmails.includes(supabaseUser.email || '') || profile?.role === 'ADMIN') {
+          userRole = 'admin';
+        } else if (profile?.role === 'USER') {
+          userRole = 'client';
+        } else {
+          userRole = 'client'; // default fallback
+        }
+
+        const appUser: AppUser = {
+          id: supabaseUser.id,
+          email: profile?.email || supabaseUser.email || '',
+          name: profile?.full_name || supabaseUser.user_metadata.name || 'User',
+          role: userRole,
+          avatar: supabaseUser.user_metadata.avatar,
+          phone: supabaseUser.user_metadata.phone,
+        };
+        setUser(appUser);
+      } catch (error) {
+        console.error('Error fetching user profile:', error);
+        // Fallback to basic user info if profile fetch fails
+        const appUser: AppUser = {
+          id: supabaseUser.id,
+          email: supabaseUser.email || '',
+          name: supabaseUser.user_metadata.name || 'User',
+          role: 'client',
+          avatar: supabaseUser.user_metadata.avatar,
+          phone: supabaseUser.user_metadata.phone,
+        };
+        setUser(appUser);
       }
-
-      const appUser: AppUser = {
-        id: supabaseUser.id,
-        email: supabaseUser.email || '',
-        name: supabaseUser.user_metadata.name || 'User',
-        role: userRole,
-        avatar: supabaseUser.user_metadata.avatar,
-        phone: supabaseUser.user_metadata.phone,
-      };
-      setUser(appUser);
     } else {
       setUser(null);
     }
