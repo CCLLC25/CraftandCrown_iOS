@@ -107,7 +107,8 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
               variant="ghost"
               size="icon"
               onClick={onClose}
-              className="lg:hidden"
+              className="lg:hidden touch-manipulation"
+              style={{ touchAction: 'manipulation' }}
             >
               <X className="h-5 w-5" />
             </Button>
