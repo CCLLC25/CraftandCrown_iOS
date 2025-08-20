@@ -25,9 +25,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const supabaseUser = session.user;
       
       const adminEmails = ['admin@craftandcrownllc.com', 'kyle.balder@craftandcrownllc.com'];
-      const userRole = adminEmails.includes(supabaseUser.email || '')
-        ? 'admin'
-        : supabaseUser.user_metadata.role || 'client';
+
+      // Get role from profile or fallback to email check
+      const profileRole = supabaseUser.user_metadata.profile_role ||
+                         supabaseUser.user_metadata.role;
+
+      let userRole: string;
+      if (adminEmails.includes(supabaseUser.email || '') || profileRole === 'ADMIN') {
+        userRole = 'admin';
+      } else if (profileRole === 'USER') {
+        userRole = 'client';
+      } else {
+        userRole = 'client'; // default fallback
+      }
 
       const appUser: AppUser = {
         id: supabaseUser.id,
