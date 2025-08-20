@@ -48,7 +48,7 @@ export function ProjectForm({ project, users, onSubmit, onCancel }: ProjectFormP
     defaultValues: {
       name: project?.name ?? "",
       description: project?.description ?? "",
-      client_id: project?.client_id ?? "",
+      client_id: project?.client_id || "",
       start_date: project?.start_date ? new Date(project.start_date) : undefined,
       end_date: project?.end_date ? new Date(project.end_date) : undefined,
       budget: typeof project?.budget === "number" ? project.budget : undefined,
