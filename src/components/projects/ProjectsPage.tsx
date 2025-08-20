@@ -56,7 +56,7 @@ export function ProjectsPage() {
         description: p.description,
         status: p.status,
         client_id: p.client_id,
-        client_name: p.client?.full_name || 'N/A',
+        client_name: p.client?.full_name || (p.client_id ? 'Unknown Client' : 'No Client Assigned'),
         start_date: p.start_date ? new Date(p.start_date) : undefined,
         end_date: p.end_date ? new Date(p.end_date) : undefined,
         budget: p.budget,
