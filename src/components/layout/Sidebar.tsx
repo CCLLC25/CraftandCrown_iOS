@@ -70,16 +70,15 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
         <div className="flex h-full flex-col">
           {/* Header */}
           <div className="flex h-16 items-center justify-between px-6 border-b">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <motion.div
                 whileHover={{ rotate: 15 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 10 }}
-                className="flex-shrink-0"
               >
-                <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-10 w-10" />
+                <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-8 w-8" />
               </motion.div>
               <div>
-                <h2 className="text-xl font-semibold">Craft & Crown</h2>
+                <h2 className="text-lg font-semibold">Craft & Crown</h2>
                 <p className="text-xs text-muted-foreground">Premium Contracting</p>
               </div>
             </div>
