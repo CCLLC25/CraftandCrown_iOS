@@ -24,13 +24,29 @@ export const getDashboardStats = async (_userId?: string): Promise<DashboardStat
       .select('*', { count: 'exact', head: true })
       .in('status', ['planning', 'in_progress']);
 
-    // For now, return mock data for other stats until we have those tables
-    // TODO: Replace with real queries when tables are created
+    // Get upcoming tasks count (pending and in_progress tasks)
+    const { count: upcomingTasksCount } = await supabase
+      .from('tasks')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['pending', 'in_progress']);
+
+    // Get pending invoices count
+    const { count: pendingInvoicesCount } = await supabase
+      .from('invoices')
+      .select('*', { count: 'exact', head: true })
+      .in('status', ['draft', 'sent']);
+
+    // Get unread messages count
+    const { count: unreadMessagesCount } = await supabase
+      .from('messages')
+      .select('*', { count: 'exact', head: true })
+      .eq('is_read', false);
+
     const stats: DashboardStats = {
       activeProjects: activeProjectsCount || 0,
-      upcomingTasks: 0, // TODO: Query tasks table when created
-      pendingInvoices: 0, // TODO: Query invoices table when created
-      unreadMessages: 0, // TODO: Query messages table when created
+      upcomingTasks: upcomingTasksCount || 0,
+      pendingInvoices: pendingInvoicesCount || 0,
+      unreadMessages: unreadMessagesCount || 0,
     };
 
     return stats;
