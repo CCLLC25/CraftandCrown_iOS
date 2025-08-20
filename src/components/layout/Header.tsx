@@ -83,7 +83,17 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Emergency Help Button */}
+          {/* Website & Emergency Help Buttons */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="hidden md:flex items-center gap-2"
+            onClick={() => window.open('https://craftandcrownllc.com', '_blank')}
+          >
+            <Globe className="h-4 w-4" />
+            Visit Website
+          </Button>
+
           <Button
             variant="destructive"
             size="sm"
