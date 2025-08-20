@@ -160,13 +160,20 @@ export const getDashboardActivity = async (userId?: string, isAdmin?: boolean): 
   }
 };
 
-export const getDashboardProjects = async (_userId?: string, limit: number = 6) => {
+export const getDashboardProjects = async (userId?: string, isAdmin?: boolean, limit: number = 6) => {
   try {
-    const { data: projectData, error } = await supabase
+    let projectsQuery = supabase
       .from('projects')
       .select('*, client:profiles(full_name)')
       .order('updated_at', { ascending: false })
       .limit(limit);
+
+    // For clients, only show their own projects
+    if (!isAdmin && userId) {
+      projectsQuery = projectsQuery.eq('client_id', userId);
+    }
+
+    const { data: projectData, error } = await projectsQuery;
 
     if (error) throw error;
 
