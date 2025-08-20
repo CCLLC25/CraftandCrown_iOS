@@ -8,6 +8,12 @@ import { checkForPWAUpdate, refreshPWAIcons } from './lib/pwa-update';
 // Initialize ResizeObserver error handler
 setupResizeObserverErrorHandler();
 
+// Initialize PWA update checking
+checkForPWAUpdate();
+
+// Force icon refresh on load (for new icon)
+refreshPWAIcons();
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
