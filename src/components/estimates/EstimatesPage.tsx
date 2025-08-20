@@ -82,6 +82,7 @@ export function EstimatesPage() {
     resolver: zodResolver(estimateFormSchema),
     defaultValues: {
       simplywise_number: '',
+      client_id: '',
       client_name: '',
       project_name: '',
       amount: '',
@@ -90,6 +91,25 @@ export function EstimatesPage() {
       simplywise_url: '',
     },
   });
+
+  // Load clients on component mount
+  useEffect(() => {
+    const loadClients = async () => {
+      try {
+        const { data: users, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('role', 'client');
+
+        if (error) throw error;
+        setClients(users || []);
+      } catch (error) {
+        console.error('Error loading clients:', error);
+      }
+    };
+
+    loadClients();
+  }, []);
 
   const openSimplywise = () => {
     window.open(SIMPLYWISE_URL, '_blank', 'noopener,noreferrer');
