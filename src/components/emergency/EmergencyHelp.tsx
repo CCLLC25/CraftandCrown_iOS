@@ -200,7 +200,11 @@ export function EmergencyHelp() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Start an urgent chat session
                 </p>
-                <Button variant="outline" className="w-full">
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => window.location.href = '/messages'}
+                >
                   Start Chat
                 </Button>
               </CardContent>
