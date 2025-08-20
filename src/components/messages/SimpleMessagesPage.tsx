@@ -45,13 +45,21 @@ export function SimpleMessagesPage() {
     const fetchProjects = async () => {
       setLoading(true);
       try {
-        const { data: projectData, error } = await supabase
+        let projectsQuery = supabase
           .from('projects')
           .select(`
             id,
             name,
+            client_id,
             client:profiles(full_name)
           `);
+
+        // For clients, only show their own projects
+        if (!isAdmin && user?.id) {
+          projectsQuery = projectsQuery.eq('client_id', user.id);
+        }
+
+        const { data: projectData, error } = await projectsQuery;
 
         if (error) throw error;
 
