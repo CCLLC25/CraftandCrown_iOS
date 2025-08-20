@@ -545,7 +545,14 @@ export function EstimatesPage() {
                       <div className="space-y-2">
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Client</p>
-                          <p className="font-medium">{estimate.client_name}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium">{estimate.client_name}</p>
+                            {estimate.client_id && (
+                              <Badge variant="secondary" className="text-xs">
+                                Registered
+                              </Badge>
+                            )}
+                          </div>
                         </div>
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</p>
