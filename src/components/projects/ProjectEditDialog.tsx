@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -54,7 +54,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
   });
 
   // Reset form when project changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (project) {
       form.reset({
         name: project.name,
