@@ -37,11 +37,18 @@ export function ProjectChatList({ projects, selectedProjectId, onSelectProject }
               <div className="flex-1 overflow-hidden">
                 <div className="flex justify-between items-baseline">
                   <h3 className="font-semibold truncate">{project.name}</h3>
-                  {project.last_message_at && (
-                    <p className="text-xs text-muted-foreground whitespace-nowrap">
-                      {formatDistanceToNow(new Date(project.last_message_at), { addSuffix: true })}
-                    </p>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {project.unread_count && project.unread_count > 0 && (
+                      <Badge variant="destructive" className="h-5 min-w-5 text-xs px-1.5">
+                        {project.unread_count > 99 ? '99+' : project.unread_count}
+                      </Badge>
+                    )}
+                    {project.last_message_at && (
+                      <p className="text-xs text-muted-foreground whitespace-nowrap">
+                        {formatDistanceToNow(new Date(project.last_message_at), { addSuffix: true })}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-muted-foreground truncate">
                   {project.last_message_snippet}
