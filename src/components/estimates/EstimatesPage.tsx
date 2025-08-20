@@ -557,7 +557,7 @@ export function EstimatesPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>{estimate.project_name}</TableCell>
+                      <TableCell>{estimate.title?.includes(' - ') ? estimate.title.split(' - ').slice(1).join(' - ') : estimate.title || 'Unknown Project'}</TableCell>
                       <TableCell className="text-right">${(estimate.total_amount || 0).toLocaleString()}</TableCell>
                       <TableCell className="text-center">
                         <DropdownMenu>
