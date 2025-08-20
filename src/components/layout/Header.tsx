@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Bell, Menu, Moon, Sun, MessageSquare, Video, LogOut } from 'lucide-react';
+import { NotificationsDialog } from '@/components/notifications/NotificationsDialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -24,7 +25,8 @@ interface HeaderProps {
 export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [notifications] = useState(3);
+  const [notifications, setNotifications] = useState(3);
+  const [notificationsDialogOpen, setNotificationsDialogOpen] = useState(false);
 
   const handleEmergencyHelp = () => {
     onNavigate?.('/emergency');
@@ -35,8 +37,7 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
   };
 
   const handleNotifications = () => {
-    // For now, just show an alert - you can implement a notifications panel later
-    alert(`You have ${notifications} unread notifications`);
+    setNotificationsDialogOpen(true);
   };
 
   return (
@@ -158,6 +159,14 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Notifications Dialog */}
+      <NotificationsDialog
+        open={notificationsDialogOpen}
+        onOpenChange={setNotificationsDialogOpen}
+        notificationCount={notifications}
+        onNotificationCountChange={setNotifications}
+      />
     </motion.header>
   );
 }
