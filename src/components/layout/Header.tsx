@@ -66,9 +66,9 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
             >
               <img src="https://i.imgur.com/r1102ya.png" alt="Craft & Crown Logo" className="h-10 w-auto max-w-[120px] sm:max-w-[140px]" />
             </motion.div>
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-semibold">Craft & Crown</h1>
-              <p className="text-sm text-muted-foreground">{title}</p>
+            <div className="flex-1 min-w-0">
+              <h1 className="text-base sm:text-lg font-semibold whitespace-nowrap">Craft & Crown</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground whitespace-nowrap hidden sm:block">{title}</p>
             </div>
           </div>
         </div>
