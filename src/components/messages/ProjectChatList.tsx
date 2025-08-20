@@ -1,13 +1,14 @@
-import { Project } from '@/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
+import { type ProjectWithMessages } from '@/lib/messaging-service';
 
 interface ProjectChatListProps {
-  projects: Project[];
+  projects: ProjectWithMessages[];
   selectedProjectId?: string;
-  onSelectProject: (project: Project) => void;
+  onSelectProject: (project: ProjectWithMessages) => void;
 }
 
 export function ProjectChatList({ projects, selectedProjectId, onSelectProject }: ProjectChatListProps) {
