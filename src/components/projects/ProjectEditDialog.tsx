@@ -109,7 +109,12 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         address: data.address || null,
         start_date: data.start_date || null,
         end_date: data.end_date || null,
-        progress_percentage: data.progress_percentage ? Math.min(100, Math.max(0, parseInt(data.progress_percentage))) : 0,
+        progress_percentage: (() => {
+          if (!data.progress_percentage) return 0;
+          const parsed = parseInt(data.progress_percentage);
+          if (isNaN(parsed)) return 0;
+          return Math.min(100, Math.max(0, parsed));
+        })(),
         updated_at: new Date().toISOString(),
       };
 
