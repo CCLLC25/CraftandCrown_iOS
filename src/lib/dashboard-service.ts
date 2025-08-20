@@ -30,35 +30,53 @@ export const getDashboardStats = async (userId?: string, isAdmin?: boolean): Pro
 
     const { count: activeProjectsCount } = await projectsQuery;
 
-    // Get upcoming tasks count (pending and in_progress tasks)
-    let tasksQuery = supabase
-      .from('tasks')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['pending', 'in_progress']);
+    let upcomingTasksCount = 0;
+    let pendingInvoicesCount = 0;
 
     if (!isAdmin && userId) {
-      // For clients, only show tasks from their projects
-      tasksQuery = tasksQuery.in('project_id',
-        supabase.from('projects').select('id').eq('client_id', userId)
-      );
+      // For clients, first get their project IDs
+      const { data: userProjects } = await supabase
+        .from('projects')
+        .select('id')
+        .eq('client_id', userId);
+
+      const projectIds = userProjects?.map(p => p.id) || [];
+
+      if (projectIds.length > 0) {
+        // Get upcoming tasks count for client's projects
+        const { count: taskCount } = await supabase
+          .from('tasks')
+          .select('*', { count: 'exact', head: true })
+          .in('status', ['pending', 'in_progress'])
+          .in('project_id', projectIds);
+
+        upcomingTasksCount = taskCount || 0;
+
+        // Get pending invoices count for client's projects
+        const { count: invoiceCount } = await supabase
+          .from('invoices')
+          .select('*', { count: 'exact', head: true })
+          .in('status', ['draft', 'sent'])
+          .in('project_id', projectIds);
+
+        pendingInvoicesCount = invoiceCount || 0;
+      }
+    } else {
+      // For admins, get all tasks and invoices
+      const { count: taskCount } = await supabase
+        .from('tasks')
+        .select('*', { count: 'exact', head: true })
+        .in('status', ['pending', 'in_progress']);
+
+      upcomingTasksCount = taskCount || 0;
+
+      const { count: invoiceCount } = await supabase
+        .from('invoices')
+        .select('*', { count: 'exact', head: true })
+        .in('status', ['draft', 'sent']);
+
+      pendingInvoicesCount = invoiceCount || 0;
     }
-
-    const { count: upcomingTasksCount } = await tasksQuery;
-
-    // Get pending invoices count
-    let invoicesQuery = supabase
-      .from('invoices')
-      .select('*', { count: 'exact', head: true })
-      .in('status', ['draft', 'sent']);
-
-    if (!isAdmin && userId) {
-      // For clients, only show invoices for their projects
-      invoicesQuery = invoicesQuery.in('project_id',
-        supabase.from('projects').select('id').eq('client_id', userId)
-      );
-    }
-
-    const { count: pendingInvoicesCount } = await invoicesQuery;
 
     // Get unread messages count
     let messagesQuery = supabase
