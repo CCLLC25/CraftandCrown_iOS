@@ -391,12 +391,30 @@ export function EstimatesPage() {
                     <TableCell>{estimate.project_name}</TableCell>
                     <TableCell className="text-right">${estimate.amount.toLocaleString()}</TableCell>
                     <TableCell className="text-center">
-                      <Badge
-                        variant="outline"
-                        className={cn('border', statusConfig[estimate.status].color)}
-                      >
-                        {statusConfig[estimate.status].label}
-                      </Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Badge
+                            variant="outline"
+                            className={cn('border cursor-pointer hover:bg-muted/50', statusConfig[estimate.status].color)}
+                          >
+                            {statusConfig[estimate.status].label}
+                          </Badge>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="center">
+                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'draft')}>
+                            Draft
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'sent')}>
+                            Sent to Client
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'approved')}>
+                            Approved
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => updateEstimateStatus(estimate.id, 'rejected')}>
+                            Rejected
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </TableCell>
                     <TableCell>{new Date(estimate.created_at).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
