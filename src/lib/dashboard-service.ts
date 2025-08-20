@@ -148,8 +148,8 @@ export const getDashboardProjects = async (_userId?: string, limit: number = 6) 
       address: p.address,
       created_at: new Date(p.created_at),
       updated_at: new Date(p.updated_at),
-      // Calculate progress based on status for now
-      progress_percentage: getProgressFromStatus(p.status),
+      // Use stored progress or calculate from status
+      progress_percentage: p.progress_percentage || getProgressFromStatus(p.status),
       unpaid_balance: p.budget ? Math.floor(p.budget * 0.2) : 0, // Mock 20% unpaid
     }));
 
