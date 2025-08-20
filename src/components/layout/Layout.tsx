@@ -25,6 +25,7 @@ export function Layout({ children, title, currentPath, onNavigate }: LayoutProps
         <Header
           onMenuClick={() => setSidebarOpen(true)}
           title={title}
+          onNavigate={onNavigate}
         />
         
         <main className="flex-1">
