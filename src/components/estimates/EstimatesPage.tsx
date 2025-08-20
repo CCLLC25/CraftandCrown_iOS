@@ -464,7 +464,16 @@ export function EstimatesPage() {
                   {estimates.map((estimate) => (
                     <TableRow key={estimate.id}>
                       <TableCell className="font-medium">{estimate.estimate_number}</TableCell>
-                      <TableCell>{estimate.client_name}</TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {estimate.client_name}
+                          {estimate.client_id && (
+                            <Badge variant="secondary" className="text-xs">
+                              Registered
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell>{estimate.project_name}</TableCell>
                       <TableCell className="text-right">${estimate.amount.toLocaleString()}</TableCell>
                       <TableCell className="text-center">
