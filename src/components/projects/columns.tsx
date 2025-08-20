@@ -1,5 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Eye, Edit, MessageSquare, Trash } from "lucide-react"
 import { Project } from "@/types"
 import { Button } from "@/components/ui/button"
 import {
@@ -92,14 +92,24 @@ export const columns = ({ onEdit, onDelete, isAdmin }: ColumnsProps): ColumnDef<
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => window.open(`/projects/${project.id}`, '_blank')}>
+              <Eye className="h-4 w-4 mr-2" />
+              View Details
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onEdit(project)}>
+              <Edit className="h-4 w-4 mr-2" />
               Edit Project
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.open(`/messages?project=${project.id}`, '_blank')}>
+              <MessageSquare className="h-4 w-4 mr-2" />
+              Send Message
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive"
               onClick={() => onDelete(project.id)}
             >
+              <Trash className="h-4 w-4 mr-2" />
               Delete Project
             </DropdownMenuItem>
           </DropdownMenuContent>
