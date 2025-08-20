@@ -238,10 +238,28 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {projects.map((project) => (
-              <ProjectCard 
-                key={project.id} 
-                project={project} 
+              <ProjectCard
+                key={project.id}
+                project={project}
                 onNavigate={onNavigate}
+                onProjectUpdated={() => {
+                  // Refresh dashboard data when project is updated
+                  const fetchDashboardData = async () => {
+                    try {
+                      const [statsData, activityData, projectsData] = await Promise.all([
+                        getDashboardStats(user?.id),
+                        getDashboardActivity(user?.id),
+                        getDashboardProjects(user?.id, 6),
+                      ]);
+                      setStats(statsData);
+                      setActivity(activityData);
+                      setProjects(projectsData);
+                    } catch (error) {
+                      console.error('Error refreshing dashboard:', error);
+                    }
+                  };
+                  fetchDashboardData();
+                }}
               />
             ))}
           </div>
