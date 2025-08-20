@@ -370,7 +370,7 @@ export function MeetingsPage() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="">No client</SelectItem>
+                              <SelectItem value="none">No client</SelectItem>
                               {clients.map((client) => (
                                 <SelectItem key={client.id} value={client.id}>
                                   {client.full_name}
