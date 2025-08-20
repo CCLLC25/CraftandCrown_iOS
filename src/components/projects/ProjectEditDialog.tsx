@@ -79,15 +79,23 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
     return match ? match[1] : '';
   };
 
-  const updateDescriptionWithMilestone = (description: string, milestone: string): string => {
-    const existingMilestone = /Next Milestone: .+?(?:\n|$)/;
-    const milestoneText = milestone ? `Next Milestone: ${milestone}\n` : '';
-    
-    if (existingMilestone.test(description)) {
-      return description.replace(existingMilestone, milestoneText);
-    } else {
-      return milestoneText + description;
+  const updateDescriptionWithMilestone = (description: string, milestone: string, progress?: string): string => {
+    // Remove existing milestone and progress entries
+    let cleanDescription = description
+      .replace(/Next Milestone: .+?(?:\n|$)/g, '')
+      .replace(/Progress: \d+%(?:\n|$)/g, '')
+      .trim();
+
+    // Add new entries at the beginning
+    let prefixText = '';
+    if (milestone) {
+      prefixText += `Next Milestone: ${milestone}\n`;
     }
+    if (progress && progress !== '0') {
+      prefixText += `Progress: ${progress}%\n`;
+    }
+
+    return prefixText + cleanDescription;
   };
 
   const onSubmit = async (data: ProjectEditFormValues) => {
@@ -104,7 +112,8 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
     try {
       const updatedDescription = updateDescriptionWithMilestone(
         data.description || '',
-        data.next_milestone || ''
+        data.next_milestone || '',
+        data.progress_percentage || '0'
       );
 
       // Prepare and validate update data (excluding progress_percentage since column doesn't exist)
