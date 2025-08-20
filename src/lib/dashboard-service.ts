@@ -45,7 +45,7 @@ export const getDashboardStats = async (_userId?: string): Promise<DashboardStat
   }
 };
 
-export const getDashboardActivity = async (userId?: string): Promise<DashboardActivity[]> => {
+export const getDashboardActivity = async (_userId?: string): Promise<DashboardActivity[]> => {
   try {
     // Get recent project updates as activity
     const { data: recentProjects } = await supabase
