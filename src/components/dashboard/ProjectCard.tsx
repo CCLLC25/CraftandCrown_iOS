@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, DollarSign, MessageSquare, MoreHorizontal } from 'lucide-react';
+import { Calendar, DollarSign, MessageSquare, MoreHorizontal, Edit } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,10 +13,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Project } from '@/types';
 import { cn } from '@/lib/utils';
+import { ProjectEditDialog } from '@/components/projects/ProjectEditDialog';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface ProjectCardProps {
   project: Project;
   onNavigate: (path: string) => void;
+  onProjectUpdated?: () => void;
 }
 
 const statusColors = {
@@ -34,8 +38,31 @@ const statusLabels = {
   cancelled: 'Cancelled',
 };
 
-export function ProjectCard({ project, onNavigate }: ProjectCardProps) {
-  const nextMilestone = project.status === 'in_progress' ? 'Foundation Complete' : 'Start Construction';
+export function ProjectCard({ project, onNavigate, onProjectUpdated }: ProjectCardProps) {
+  const { isAdmin } = useAuth();
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+
+  // Extract next milestone from project description
+  const extractNextMilestone = (description: string): string => {
+    const match = description?.match(/Next Milestone: (.+?)(?:\n|$)/);
+    if (match) return match[1];
+
+    // Fallback to status-based milestone
+    switch (project.status) {
+      case 'planning':
+        return 'Start Construction';
+      case 'in_progress':
+        return 'Foundation Complete';
+      case 'on_hold':
+        return 'Resume Work';
+      case 'completed':
+        return 'Project Complete';
+      default:
+        return 'TBD';
+    }
+  };
+
+  const nextMilestone = extractNextMilestone(project.description || '');
   
   return (
     <motion.div
@@ -79,6 +106,12 @@ export function ProjectCard({ project, onNavigate }: ProjectCardProps) {
                   <DropdownMenuItem onClick={() => onNavigate(`/messages?project=${project.id}`)}>
                     Send Message
                   </DropdownMenuItem>
+                  {isAdmin && (
+                    <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit Project
+                    </DropdownMenuItem>
+                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -143,6 +176,19 @@ export function ProjectCard({ project, onNavigate }: ProjectCardProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Edit Dialog */}
+      {isAdmin && (
+        <ProjectEditDialog
+          project={project}
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          onProjectUpdated={() => {
+            onProjectUpdated?.();
+            setEditDialogOpen(false);
+          }}
+        />
+      )}
     </motion.div>
   );
 }
