@@ -30,16 +30,23 @@ const statusConfig = {
 export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, onProjectUpdated }: ProjectMobileCardProps) {
   const { isAdmin } = useAuth();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
-  
+
   const statusInfo = statusConfig[project.status];
-  
+
   // Extract next milestone from project description
   const extractNextMilestone = (description: string): string => {
     const match = description?.match(/Next Milestone: (.+?)(?:\n|$)/);
     return match ? match[1] : 'TBD';
   };
-  
+
+  // Extract progress from project description
+  const extractProgress = (description: string): number => {
+    const match = description?.match(/Progress: (\d+)%(?:\n|$)/);
+    return match ? parseInt(match[1]) : project.progress_percentage;
+  };
+
   const nextMilestone = extractNextMilestone(project.description || '');
+  const actualProgress = extractProgress(project.description || '');
 
   return (
     <>
@@ -99,9 +106,9 @@ export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, on
             <div className="mb-3">
               <div className="flex justify-between items-center mb-1">
                 <span className="text-sm text-muted-foreground">Progress</span>
-                <span className="text-sm font-medium">{project.progress_percentage}%</span>
+                <span className="text-sm font-medium">{actualProgress}%</span>
               </div>
-              <Progress value={project.progress_percentage} className="h-2" />
+              <Progress value={actualProgress} className="h-2" />
             </div>
 
             {/* Next Milestone */}
