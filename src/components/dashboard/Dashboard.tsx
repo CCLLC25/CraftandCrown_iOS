@@ -65,12 +65,40 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     fetchDashboardData();
   }, [user?.id, toast]);
 
-  // Define stats display configuration
+  // Define stats display configuration with navigation paths
   const statsConfig = [
-    { id: 'activeProjects', label: 'Active Projects', value: stats.activeProjects.toString(), icon: Calendar, color: 'primary' },
-    { id: 'upcomingTasks', label: 'Upcoming Tasks', value: stats.upcomingTasks.toString(), icon: AlertTriangle, color: 'blue' },
-    { id: 'pendingInvoices', label: 'Pending Invoices', value: stats.pendingInvoices.toString(), icon: DollarSign, color: 'yellow' },
-    { id: 'unreadMessages', label: 'Messages', value: stats.unreadMessages.toString(), icon: MessageSquare, color: 'green' },
+    {
+      id: 'activeProjects',
+      label: 'Active Projects',
+      value: stats.activeProjects.toString(),
+      icon: Calendar,
+      color: 'primary',
+      onClick: () => onNavigate('/projects')
+    },
+    {
+      id: 'upcomingTasks',
+      label: 'Upcoming Tasks',
+      value: stats.upcomingTasks.toString(),
+      icon: AlertTriangle,
+      color: 'blue',
+      onClick: () => onNavigate('/projects')
+    },
+    {
+      id: 'pendingInvoices',
+      label: 'Pending Invoices',
+      value: stats.pendingInvoices.toString(),
+      icon: DollarSign,
+      color: 'yellow',
+      onClick: () => onNavigate('/invoices')
+    },
+    {
+      id: 'unreadMessages',
+      label: 'Messages',
+      value: stats.unreadMessages.toString(),
+      icon: MessageSquare,
+      color: 'green',
+      onClick: () => onNavigate('/messages')
+    },
   ];
 
   if (loading) {
@@ -114,14 +142,18 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         transition={{ duration: 0.5, delay: 0.1 }}
       >
         {statsConfig.map(stat => (
-          <Card key={stat.id}>
+          <Card
+            key={stat.id}
+            className="cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 hover:border-primary/20"
+            onClick={stat.onClick}
+          >
             <CardContent className="p-6">
               <div className="flex items-center">
                 <div className="flex-1">
                   <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
                   <p className="text-2xl font-bold">{stat.value}</p>
                 </div>
-                <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${iconColorClasses[stat.color]}`}>
+                <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${iconColorClasses[stat.color]} transition-all duration-200 group-hover:scale-110`}>
                   <stat.icon className="h-6 w-6" />
                 </div>
               </div>
