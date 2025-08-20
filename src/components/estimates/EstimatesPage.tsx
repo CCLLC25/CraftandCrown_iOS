@@ -663,12 +663,56 @@ export function EstimatesPage() {
 
                 <FormField
                   control={form.control}
+                  name="client_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Select Registered Client</FormLabel>
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          const selectedClient = clients.find(c => c.id === value);
+                          if (selectedClient) {
+                            form.setValue('client_name', selectedClient.name);
+                          }
+                        }}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choose a client" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="new">+ Add New Client</SelectItem>
+                          {clients.map((client) => (
+                            <SelectItem key={client.id} value={client.id}>
+                              {client.name} ({client.email})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="client_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Client Name</FormLabel>
+                      <FormLabel>
+                        {form.watch('client_id') === 'new' || !form.watch('client_id')
+                          ? 'Client Name'
+                          : 'Client Name (Auto-filled)'
+                        }
+                      </FormLabel>
                       <FormControl>
-                        <Input placeholder="Client or company name" {...field} />
+                        <Input
+                          placeholder="Client or company name"
+                          {...field}
+                          disabled={form.watch('client_id') && form.watch('client_id') !== 'new'}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
