@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Share, X, ChevronUp } from 'lucide-react';
+import { Share, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 
