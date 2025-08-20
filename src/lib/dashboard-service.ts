@@ -73,6 +73,7 @@ export const getDashboardActivity = async (_userId?: string): Promise<DashboardA
     return activities;
   } catch (error) {
     console.error('Error fetching dashboard activity:', error);
+    console.error('Activity error details:', JSON.stringify(error, null, 2));
     return [];
   }
 };
