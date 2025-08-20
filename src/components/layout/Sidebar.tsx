@@ -54,18 +54,30 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
+          onTouchStart={(e) => e.stopPropagation()}
+          onTouchEnd={onClose}
+          style={{ touchAction: 'none' }}
         />
       )}
 
       {/* Sidebar */}
       <motion.aside
         className={cn(
-          'fixed top-0 left-0 z-50 h-full w-64 transform bg-card border-r lg:translate-x-0 lg:static lg:inset-0',
-          isOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed top-0 left-0 z-50 h-full w-64 bg-card border-r lg:translate-x-0 lg:static lg:inset-0',
+          'lg:transform-none' // Prevent transform conflicts on desktop
         )}
-        initial={{ x: -256 }}
-        animate={{ x: isOpen ? 0 : -256 }}
-        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        initial={false} // Disable initial animation to prevent conflicts
+        animate={{
+          x: isOpen ? 0 : -256,
+          transition: { duration: 0.3, ease: 'easeInOut' }
+        }}
+        style={{
+          touchAction: 'pan-y', // Allow vertical scrolling but prevent horizontal pan
+          WebkitTouchCallout: 'none', // Disable callout on iOS
+          WebkitUserSelect: 'none', // Disable text selection on iOS
+          userSelect: 'none'
+        }}
+        onTouchStart={(e) => e.stopPropagation()}
       >
         <div className="flex h-full flex-col">
           {/* Header */}
