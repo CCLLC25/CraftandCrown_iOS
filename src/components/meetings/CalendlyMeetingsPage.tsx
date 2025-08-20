@@ -242,7 +242,7 @@ export function CalendlyMeetingsPage() {
       </motion.div>
 
       {/* Meeting Types Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {meetingTypes.map((meetingType) => {
           const Icon = iconMap[meetingType.icon_type];
           return (
@@ -253,14 +253,14 @@ export function CalendlyMeetingsPage() {
               transition={{ duration: 0.5, delay: 0.1 }}
             >
               <Card className="h-full hover:shadow-lg transition-shadow cursor-pointer">
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <div className={`p-3 rounded-lg ${meetingType.color} text-white`}>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className={`p-3 rounded-lg ${meetingType.color} text-white flex-shrink-0`}>
                       <Icon className="h-6 w-6" />
                     </div>
-                    <div>
-                      <CardTitle className="text-lg">{meetingType.title}</CardTitle>
-                      <div className="flex items-center gap-2 mt-1">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-base sm:text-lg line-clamp-2">{meetingType.title}</CardTitle>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
                         <Badge variant="secondary" className="text-xs">
                           <Clock className="h-3 w-3 mr-1" />
                           {meetingType.duration}
@@ -272,8 +272,8 @@ export function CalendlyMeetingsPage() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground text-sm mb-4">
+                <CardContent className="pt-0">
+                  <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
                     {meetingType.description}
                   </p>
                   <CalendlyPopupButton
