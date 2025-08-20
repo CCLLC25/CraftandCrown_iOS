@@ -165,7 +165,7 @@ export function Header({ onMenuClick, title, onNavigate }: HeaderProps) {
                     {user?.email}
                   </p>
                   <Badge variant="secondary" className="w-fit text-xs">
-                    {user?.role}
+                    {isAdmin ? 'ADMIN' : 'Client'}
                   </Badge>
                 </div>
               </DropdownMenuLabel>
