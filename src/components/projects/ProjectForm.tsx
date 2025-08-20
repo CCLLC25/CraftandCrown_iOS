@@ -83,8 +83,20 @@ export function ProjectForm({ project, users, onSubmit, onCancel }: ProjectFormP
               name="client_id"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Client</FormLabel>
-                  <UserSelector users={users} value={field.value} onChange={field.onChange} />
+                  <FormLabel>
+                    Client {isAdmin && <span className="text-muted-foreground text-sm font-normal">(optional)</span>}
+                  </FormLabel>
+                  <UserSelector
+                    users={users}
+                    value={field.value || ""}
+                    onChange={field.onChange}
+                    placeholder={isAdmin ? "Select a client (can be added later)" : "Select a client"}
+                  />
+                  {isAdmin && (
+                    <p className="text-xs text-muted-foreground">
+                      You can create projects without a client and assign them later.
+                    </p>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
