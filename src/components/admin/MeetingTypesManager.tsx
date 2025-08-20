@@ -331,13 +331,13 @@ export function MeetingTypesManager() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="icon">Icon</Label>
+                    <Label htmlFor="icon" className="text-sm font-medium">Icon</Label>
                     <select
                       value={formData.icon_type}
                       onChange={(e) => setFormData(prev => ({ ...prev, icon_type: e.target.value as any }))}
-                      className="w-full p-2 border rounded-md"
+                      className="w-full p-2 border rounded-md mt-1 text-sm"
                     >
                       <option value="users">Users (👥)</option>
                       <option value="mappin">Map Pin (📍)</option>
@@ -346,11 +346,11 @@ export function MeetingTypesManager() {
                     </select>
                   </div>
                   <div>
-                    <Label htmlFor="color">Color</Label>
+                    <Label htmlFor="color" className="text-sm font-medium">Color</Label>
                     <select
                       value={formData.color}
                       onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
-                      className="w-full p-2 border rounded-md"
+                      className="w-full p-2 border rounded-md mt-1 text-sm"
                     >
                       {colorOptions.map(color => (
                         <option key={color.value} value={color.value}>
@@ -361,14 +361,15 @@ export function MeetingTypesManager() {
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 pt-2">
                   <input
                     type="checkbox"
                     id="is_active"
                     checked={formData.is_active}
                     onChange={(e) => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
+                    className="rounded"
                   />
-                  <Label htmlFor="is_active">Active (visible to clients)</Label>
+                  <Label htmlFor="is_active" className="text-sm">Active (visible to clients)</Label>
                 </div>
               </div>
 
