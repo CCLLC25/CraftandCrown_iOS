@@ -123,14 +123,19 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
 
       if (error) throw error;
 
-      // Log the activity
-      await supabase
-        .from('project_activities')
-        .insert({
-          project_id: project.id,
-          activity_type: 'updated',
-          description: `Project details updated`,
-        });
+      // Log the activity (don't fail the update if this fails)
+      try {
+        await supabase
+          .from('project_activities')
+          .insert({
+            project_id: project.id,
+            activity_type: 'updated',
+            description: `Project details updated`,
+          });
+      } catch (activityError) {
+        console.warn('Failed to log activity:', activityError);
+        // Don't throw here - the project update was successful
+      }
 
       toast({
         title: "Project Updated",
