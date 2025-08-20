@@ -224,11 +224,47 @@ export function EmergencyHelp() {
             />
             
             <div className="grid grid-cols-2 gap-4">
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  const input = document.createElement('input');
+                  input.type = 'file';
+                  input.accept = 'image/*';
+                  input.capture = 'environment';
+                  input.onchange = (e) => {
+                    const file = (e.target as HTMLInputElement).files?.[0];
+                    if (file) {
+                      console.log('Photo captured:', file.name);
+                      // TODO: Upload to Supabase Storage
+                      alert(`Photo captured: ${file.name}`);
+                    }
+                  };
+                  input.click();
+                }}
+              >
                 <Camera className="h-4 w-4" />
                 Take Photo
               </Button>
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                className="flex items-center gap-2"
+                onClick={() => {
+                  const input = document.createElement('input');
+                  input.type = 'file';
+                  input.multiple = true;
+                  input.accept = 'image/*,video/*,.pdf,.doc,.docx';
+                  input.onchange = (e) => {
+                    const files = Array.from((e.target as HTMLInputElement).files || []);
+                    if (files.length > 0) {
+                      console.log('Files selected:', files.map(f => f.name));
+                      // TODO: Upload to Supabase Storage
+                      alert(`Files selected: ${files.map(f => f.name).join(', ')}`);
+                    }
+                  };
+                  input.click();
+                }}
+              >
                 <Upload className="h-4 w-4" />
                 Upload Files
               </Button>
