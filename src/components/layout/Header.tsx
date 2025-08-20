@@ -48,7 +48,7 @@ export function Header({ onMenuClick, title }: HeaderProps) {
               whileHover={{ rotate: 15 }}
               transition={{ type: 'spring', stiffness: 400, damping: 10 }}
             >
-              <img src="https://i.imgur.com/96PankS.jpeg" alt="Craft & Crown Logo" className="h-8 w-8 rounded" />
+              <img src="https://i.imgur.com/R6QAVxI.png" alt="Craft & Crown Logo" className="h-8 w-8" />
             </motion.div>
             <div className="hidden sm:block">
               <h1 className="text-lg font-semibold">Craft & Crown</h1>
