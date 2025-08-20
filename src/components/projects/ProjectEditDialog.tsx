@@ -17,6 +17,7 @@ const projectEditSchema = z.object({
   name: z.string().min(3, "Project name must be at least 3 characters."),
   description: z.string().optional(),
   status: z.enum(['planning', 'in_progress', 'on_hold', 'completed', 'cancelled']),
+  client_id: z.string().optional(),
   budget: z.string().optional(),
   address: z.string().optional(),
   start_date: z.string().optional(),
@@ -36,9 +37,10 @@ interface ProjectEditDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onProjectUpdated: () => void;
+  users?: User[];
 }
 
-export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdated }: ProjectEditDialogProps) {
+export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdated, users = [] }: ProjectEditDialogProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
 
@@ -78,6 +80,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
       name: project?.name || '',
       description: project?.description || '',
       status: project?.status || 'planning',
+      client_id: project?.client_id || '',
       budget: project?.budget?.toString() || '',
       address: project?.address || '',
       start_date: project?.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
@@ -94,6 +97,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         name: project.name,
         description: project.description || '',
         status: project.status,
+        client_id: project.client_id || '',
         budget: project.budget?.toString() || '',
         address: project.address || '',
         start_date: project.start_date ? new Date(project.start_date).toISOString().split('T')[0] : '',
@@ -127,6 +131,7 @@ export function ProjectEditDialog({ project, open, onOpenChange, onProjectUpdate
         name: data.name,
         description: updatedDescription,
         status: data.status,
+        client_id: data.client_id || null,
         budget: data.budget ? parseFloat(data.budget) : null,
         address: data.address || null,
         start_date: data.start_date || null,
