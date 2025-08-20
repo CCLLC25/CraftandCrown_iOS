@@ -44,9 +44,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       try {
         // Fetch all dashboard data in parallel
         const [statsData, activityData, projectsData, usersData] = await Promise.all([
-          getDashboardStats(user?.id),
-          getDashboardActivity(user?.id),
-          getDashboardProjects(user?.id, 6),
+          getDashboardStats(user?.id, isAdmin),
+          getDashboardActivity(user?.id, isAdmin),
+          getDashboardProjects(user?.id, isAdmin, 6),
           supabase.from('profiles').select('*'),
         ]);
 
