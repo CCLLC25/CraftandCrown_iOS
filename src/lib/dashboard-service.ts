@@ -148,8 +148,8 @@ export const getDashboardProjects = async (_userId?: string, limit: number = 6) 
       address: p.address,
       created_at: new Date(p.created_at),
       updated_at: new Date(p.updated_at),
-      // Use stored progress or calculate from status
-      progress_percentage: p.progress_percentage || getProgressFromStatus(p.status),
+      // Use progress from description, database field, or calculate from status
+      progress_percentage: extractProgressFromDescription(p.description || '') || p.progress_percentage || getProgressFromStatus(p.status),
       unpaid_balance: p.budget ? Math.floor(p.budget * 0.2) : 0, // Mock 20% unpaid
     }));
 
@@ -219,4 +219,9 @@ function getProgressFromStatus(status: string): number {
     default:
       return 0;
   }
+}
+
+function extractProgressFromDescription(description: string): number {
+  const match = description?.match(/Progress: (\d+)%(?:\n|$)/);
+  return match ? parseInt(match[1]) : 0;
 }
