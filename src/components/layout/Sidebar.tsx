@@ -127,13 +127,15 @@ export function Sidebar({ isOpen, onClose, currentPath, onNavigate }: SidebarPro
                   <Button
                     variant={isActive ? 'default' : 'ghost'}
                     className={cn(
-                      'w-full justify-start gap-3 h-12',
+                      'w-full justify-start gap-3 h-12 touch-manipulation',
                       isActive && 'bg-primary text-primary-foreground shadow-sm'
                     )}
                     onClick={() => {
                       onNavigate(item.href);
                       onClose();
                     }}
+                    onTouchStart={(e) => e.stopPropagation()}
+                    style={{ touchAction: 'manipulation' }}
                   >
                     <item.icon className="h-5 w-5" />
                     {item.name}
