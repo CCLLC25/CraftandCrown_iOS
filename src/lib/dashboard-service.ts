@@ -58,7 +58,6 @@ export const getDashboardActivity = async (_userId?: string): Promise<DashboardA
 
     const activities: DashboardActivity[] = recentProjects.map((project: any) => {
       const timeAgo = getTimeAgo(new Date(project.updated_at));
-      const clientName = project.client?.full_name || 'Unknown Client';
       
       return {
         id: project.id,
