@@ -93,20 +93,27 @@ export const getDashboardStats = async (userId?: string, isAdmin?: boolean): Pro
   }
 };
 
-export const getDashboardActivity = async (_userId?: string): Promise<DashboardActivity[]> => {
+export const getDashboardActivity = async (userId?: string, isAdmin?: boolean): Promise<DashboardActivity[]> => {
   try {
     // Get recent project activities from the activity log
-    const { data: recentActivities } = await supabase
+    let activitiesQuery = supabase
       .from('project_activities')
       .select(`
         id,
         description,
         activity_type,
         created_at,
-        project:projects(name)
+        project:projects(name, client_id)
       `)
       .order('created_at', { ascending: false })
       .limit(5);
+
+    // For clients, only show activities from their projects
+    if (!isAdmin && userId) {
+      activitiesQuery = activitiesQuery.eq('project.client_id', userId);
+    }
+
+    const { data: recentActivities } = await activitiesQuery;
 
     if (!recentActivities) return [];
 
