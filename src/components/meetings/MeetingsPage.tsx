@@ -152,10 +152,12 @@ export function MeetingsPage() {
       const newMeeting: Meeting = {
         id: Math.random().toString(36).substr(2, 9),
         ...data,
+        project_id: data.project_id === 'none' ? undefined : data.project_id,
+        client_id: data.client_id === 'none' ? undefined : data.client_id,
         status: 'scheduled',
         created_at: new Date().toISOString(),
-        project: projects.find(p => p.id === data.project_id),
-        client: clients.find(c => c.id === data.client_id),
+        project: data.project_id === 'none' ? undefined : projects.find(p => p.id === data.project_id),
+        client: data.client_id === 'none' ? undefined : clients.find(c => c.id === data.client_id),
       };
 
       if (editingMeeting) {
