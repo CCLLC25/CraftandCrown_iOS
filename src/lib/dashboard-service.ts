@@ -76,7 +76,7 @@ export const getDashboardActivity = async (_userId?: string): Promise<DashboardA
   }
 };
 
-export const getDashboardProjects = async (userId?: string, limit: number = 6) => {
+export const getDashboardProjects = async (_userId?: string, limit: number = 6) => {
   try {
     const { data: projectData, error } = await supabase
       .from('projects')
