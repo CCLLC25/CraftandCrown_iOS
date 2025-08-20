@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Bell, Menu, Moon, Sun, MessageSquare, Video, LogOut } from 'lucide-react';
+import { Bell, Menu, Moon, Sun, MessageSquare, Video, LogOut, Globe } from 'lucide-react';
 import { NotificationsDialog } from '@/components/notifications/NotificationsDialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
