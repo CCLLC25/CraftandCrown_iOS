@@ -23,7 +23,7 @@ const iconColorClasses: Record<string, string> = {
 };
 
 export function Dashboard({ onNavigate }: DashboardProps) {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { toast } = useToast();
   
   const [stats, setStats] = useState<DashboardStats>({
