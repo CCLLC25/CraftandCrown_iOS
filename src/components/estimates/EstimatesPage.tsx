@@ -32,6 +32,19 @@ import { Estimate } from '@/types';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
+// Form schema for manual entry
+const estimateFormSchema = z.object({
+  simplywise_number: z.string().min(1, 'SimplyWise estimate number is required'),
+  client_name: z.string().min(1, 'Client name is required'),
+  project_name: z.string().min(1, 'Project name is required'),
+  amount: z.string().min(1, 'Amount is required'),
+  status: z.enum(['draft', 'sent', 'approved', 'rejected']),
+  description: z.string().optional(),
+  simplywise_url: z.string().url().optional().or(z.literal('')),
+});
+
+type EstimateFormValues = z.infer<typeof estimateFormSchema>;
+
 // MOCK DATA GENERATION
 const generateMockEstimates = (): Estimate[] => {
   return Array.from({ length: 8 }, (_, i) => ({
