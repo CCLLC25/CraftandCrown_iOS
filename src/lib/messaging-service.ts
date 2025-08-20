@@ -24,10 +24,10 @@ export interface ProjectWithMessages extends Project {
   unread_count?: number;
 }
 
-export const getProjectsWithMessages = async (userId?: string): Promise<ProjectWithMessages[]> => {
+export const getProjectsWithMessages = async (userId?: string, isAdmin?: boolean): Promise<ProjectWithMessages[]> => {
   try {
     // Get projects with their latest message info
-    const { data: projects, error } = await supabase
+    let projectsQuery = supabase
       .from('projects')
       .select(`
         *,
@@ -41,6 +41,13 @@ export const getProjectsWithMessages = async (userId?: string): Promise<ProjectW
         )
       `)
       .order('updated_at', { ascending: false });
+
+    // For clients, only show their own projects
+    if (!isAdmin && userId) {
+      projectsQuery = projectsQuery.eq('client_id', userId);
+    }
+
+    const { data: projects, error } = await projectsQuery;
 
     if (error) throw error;
 
