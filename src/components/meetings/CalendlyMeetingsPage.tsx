@@ -205,7 +205,7 @@ export function CalendlyMeetingsPage() {
                   <DialogHeader>
                     <DialogTitle>Calendly Integration Settings</DialogTitle>
                     <DialogDescription>
-                      Configure your Calendly URL for meeting scheduling
+                      Configure your Calendly URL and branding options
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
@@ -221,6 +221,21 @@ export function CalendlyMeetingsPage() {
                         Enter your main Calendly scheduling URL
                       </p>
                     </div>
+
+                    <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg space-y-3">
+                      <h4 className="font-medium text-blue-800 dark:text-blue-200">💡 Branding Tips</h4>
+                      <div className="text-sm space-y-2 text-blue-700 dark:text-blue-300">
+                        <p><strong>Make your logo bigger:</strong></p>
+                        <ol className="list-decimal list-inside space-y-1 ml-4">
+                          <li>Go to your Calendly account → Settings → Branding</li>
+                          <li>Upload your company logo</li>
+                          <li>Turn off "Use Calendly branding" to hide their logo</li>
+                          <li>Choose custom colors that match your brand</li>
+                        </ol>
+                        <p className="mt-2"><strong>Note:</strong> Logo size is automatically optimized for mobile screens in this widget.</p>
+                      </div>
+                    </div>
+
                     <div className="flex justify-end gap-2">
                       <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
                         Cancel
