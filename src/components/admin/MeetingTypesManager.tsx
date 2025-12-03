@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Phone, Edit, Plus, Trash2, DollarSign, Clock } from 'lucide-react';
+import { Plus, Edit, Trash2, Users, Calendar, MapPin, Phone, Clock, DollarSign } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
 
@@ -55,7 +55,7 @@ export function MeetingTypesManager() {
     duration: '',
     price: '',
     calendly_url: '',
-    icon_type: 'users' as const,
+    icon_type: 'users' as 'users' | 'mappin' | 'phone' | 'calendar',
     color: 'bg-blue-500',
     is_active: true,
   });

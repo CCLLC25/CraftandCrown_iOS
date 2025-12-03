@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/icon-192.png" />
     <title>Craft & Crown - Client Portal</title>
 
     <meta name="description" content="Premium general contracting client portal for Craft & Crown, Charlotte NC. Secure project management, messaging, scheduling and emergency support." />
@@ -11,8 +12,24 @@
     <!-- PWA Theme Color -->
     <meta name="theme-color" content="#f5a11b" />
 
-    <!-- Apple Touch Icon for iOS homescreen -->
-    <link rel="apple-touch-icon" href="https://i.imgur.com/tR4yJXo.png" />
+    <!-- iOS Icon Cache Busting & Optimization -->
+    <link rel="apple-touch-icon" href="/icon-192.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icon-192.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icon-192.png?v=2.0" />
+    
+    <!-- iOS Status Bar & Splash Screen -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Craft & Crown" />
+    
+    <!-- iOS Splash Screen Images (prevents white flash) -->
+    <link rel="apple-touch-startup-image" href="/icon-512.png?v=2.0" />
+    
+    <!-- Force iOS to refresh icon cache -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
 
     <meta property="og:title" content="Craft & Crown - Client Portal" />
     <meta property="og:description" content="Premium general contracting client portal for Craft & Crown, Charlotte NC. Secure project management, messaging, scheduling and emergency support." />
@@ -47,10 +64,36 @@
       }
     }
     </script>
-    <script type="module" crossorigin src="/assets/index-CdG0-kks.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DX0D-DzC.css">
+    <script type="module" crossorigin src="/assets/index-C5FmP3KM.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cvs87iC_.css">
   <link rel="manifest" href="/manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="/registerSW.js"></script></head>
   <body>
-    <div id="root"></div>
+    <div id="root"></div>
+    
+    <!-- iOS Icon Cache Busting Script -->
+    <script>
+      // Force iOS to refresh icon cache
+      if (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad')) {
+        // Add timestamp to force refresh
+        const timestamp = Date.now();
+        const icons = document.querySelectorAll('link[rel*="apple-touch"]');
+        
+        icons.forEach(icon => {
+          const href = icon.getAttribute('href');
+          if (href && !href.includes('?v=')) {
+            icon.setAttribute('href', href + '?v=' + timestamp);
+          }
+        });
+        
+        // Force reload if this is a PWA launch
+        if (window.navigator.standalone) {
+          // This is a PWA launch, force refresh icons
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = '/icon-192.png?v=' + timestamp;
+          document.head.appendChild(link);
+        }
+      }
+    </script>
   </body>
 </html>

@@ -34,10 +34,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const adminEmails = ['admin@craftandcrownllc.com', 'kyle.balder@craftandcrownllc.com'];
 
-        let userRole: string;
-        if (adminEmails.includes(supabaseUser.email || '') || profile?.role === 'ADMIN') {
+        // Debug logging
+        console.log('Auth Debug:', {
+          email: supabaseUser.email,
+          profileRole: profile?.role,
+          profileFullName: profile?.full_name,
+          profileEmail: profile?.email,
+          isAdminEmail: adminEmails.includes(supabaseUser.email || ''),
+          profileRoleUppercase: profile?.role === 'ADMIN',
+          profileRoleLowercase: profile?.role === 'admin'
+        });
+
+        let userRole: 'admin' | 'client';
+        if (adminEmails.includes(supabaseUser.email || '') || 
+            profile?.role === 'ADMIN' || 
+            profile?.role === 'admin') {
           userRole = 'admin';
-        } else if (profile?.role === 'USER') {
+        } else if (profile?.role === 'USER' || profile?.role === 'user') {
           userRole = 'client';
         } else {
           userRole = 'client'; // default fallback
@@ -51,6 +64,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           avatar: supabaseUser.user_metadata.avatar,
           phone: supabaseUser.user_metadata.phone,
         };
+        
+        // Debug: Log the final user object
+        console.log('Final AppUser object:', appUser);
+        
         setUser(appUser);
       } catch (error) {
         console.error('Error fetching user profile:', error);

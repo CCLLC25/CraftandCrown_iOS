@@ -1,20 +1,17 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { MoreHorizontal, Eye, Edit, MessageSquare, Trash, Calendar, DollarSign, MapPin } from 'lucide-react';
+import { MoreHorizontal, Eye, MessageSquare, Trash, Calendar, DollarSign, MapPin } from 'lucide-react';
 import { Project } from '@/types';
 import { cn } from '@/lib/utils';
-import { ProjectEditDialog } from './ProjectEditDialog';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface ProjectMobileCardProps {
   project: Project;
-  onEdit: (project: Project) => void;
-  onDelete: (projectId: string) => void;
+  onDelete?: (projectId: string) => void;
   onViewDetails: (project: Project) => void;
   onProjectUpdated: () => void;
 }
@@ -27,26 +24,10 @@ const statusConfig = {
   cancelled: { label: 'Cancelled', color: 'bg-red-500/20 text-red-400 border-red-500/30' },
 };
 
-export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, onProjectUpdated }: ProjectMobileCardProps) {
+export function ProjectMobileCard({ project, onDelete, onViewDetails, onProjectUpdated }: ProjectMobileCardProps) {
   const { isAdmin } = useAuth();
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
 
   const statusInfo = statusConfig[project.status];
-
-  // Extract next milestone from project description
-  const extractNextMilestone = (description: string): string => {
-    const match = description?.match(/Next Milestone: (.+?)(?:\n|$)/);
-    return match ? match[1] : 'TBD';
-  };
-
-  // Extract progress from project description
-  const extractProgress = (description: string): number => {
-    const match = description?.match(/Progress: (\d+)%(?:\n|$)/);
-    return match ? parseInt(match[1]) : project.progress_percentage;
-  };
-
-  const nextMilestone = extractNextMilestone(project.description || '');
-  const actualProgress = extractProgress(project.description || '');
 
   return (
     <>
@@ -55,13 +36,17 @@ export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, on
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <Card className="w-full">
+        <Card className="w-full group hover:shadow-lg transition-all duration-200">
           <CardContent className="p-4">
-            {/* Header */}
-            <div className="flex items-start justify-between mb-3">
+            {/* Header - Project Name & Status */}
+            <div className="flex items-start justify-between mb-4">
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-lg truncate">{project.name}</h3>
-                <p className="text-sm text-muted-foreground truncate">{project.client_name}</p>
+                <h3 className="font-semibold text-lg truncate text-slate-800 group-hover:text-primary transition-colors">
+                  {project.name}
+                </h3>
+                <p className="text-sm text-muted-foreground truncate mt-1">
+                  {project.client_name}
+                </p>
               </div>
               <div className="flex items-center gap-2 ml-2">
                 <Badge variant="outline" className={cn('border text-xs', statusInfo.color)}>
@@ -78,11 +63,7 @@ export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, on
                       <DropdownMenuLabel>Actions</DropdownMenuLabel>
                       <DropdownMenuItem onClick={() => onViewDetails(project)}>
                         <Eye className="h-4 w-4 mr-2" />
-                        View Details
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => setEditDialogOpen(true)}>
-                        <Edit className="h-4 w-4 mr-2" />
-                        Edit Project
+                        View
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => console.log('Navigate to messages')}>
                         <MessageSquare className="h-4 w-4 mr-2" />
@@ -91,7 +72,7 @@ export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, on
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         className="text-destructive"
-                        onClick={() => onDelete(project.id)}
+                        onClick={() => onDelete && onDelete(project.id)}
                       >
                         <Trash className="h-4 w-4 mr-2" />
                         Delete Project
@@ -102,95 +83,33 @@ export function ProjectMobileCard({ project, onEdit, onDelete, onViewDetails, on
               </div>
             </div>
 
-            {/* Progress */}
-            <div className="mb-3">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm text-muted-foreground">Progress</span>
-                <span className="text-sm font-medium">{actualProgress}%</span>
-              </div>
-              <Progress value={actualProgress} className="h-2" />
-            </div>
-
-            {/* Next Milestone */}
-            {nextMilestone !== 'TBD' && (
-              <div className="flex items-center gap-2 mb-3">
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">Next: {nextMilestone}</span>
-              </div>
-            )}
-
-            {/* Details Grid */}
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2">
-                <DollarSign className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-muted-foreground">Budget</p>
-                  <p className="font-medium">
-                    ${project.budget?.toLocaleString() || '0'}
-                  </p>
-                </div>
-              </div>
-              
+            {/* Essential Info - Just End Date */}
+            <div className="mb-4">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-muted-foreground">End Date</p>
-                  <p className="font-medium">
+                  <p className="text-muted-foreground text-xs">End Date</p>
+                  <p className="text-sm font-medium text-slate-700">
                     {project.end_date ? new Date(project.end_date).toLocaleDateString() : 'Not set'}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Address */}
-            {project.address && (
-              <div className="flex items-start gap-2 mt-3 pt-3 border-t">
-                <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-muted-foreground text-xs">Address</p>
-                  <p className="text-sm break-words">{project.address}</p>
-                </div>
-              </div>
-            )}
-
-            {/* Quick Actions */}
-            <div className="flex gap-2 mt-4 pt-3 border-t">
+            {/* Call-to-Action Button */}
+            <div className="flex gap-2">
               <Button 
                 size="sm" 
-                variant="outline" 
-                className="flex-1"
+                className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md hover:shadow-lg transition-all duration-200 group-hover:scale-[1.02]"
                 onClick={() => onViewDetails(project)}
               >
-                <Eye className="h-4 w-4 mr-1" />
-                View
+                <Eye className="h-4 w-4 mr-2" />
+                View Details
               </Button>
-              {isAdmin && (
-                <Button 
-                  size="sm" 
-                  className="flex-1"
-                  onClick={() => setEditDialogOpen(true)}
-                >
-                  <Edit className="h-4 w-4 mr-1" />
-                  Edit
-                </Button>
-              )}
             </div>
           </CardContent>
         </Card>
       </motion.div>
-
-      {/* Edit Dialog */}
-      {isAdmin && (
-        <ProjectEditDialog
-          project={project}
-          open={editDialogOpen}
-          onOpenChange={setEditDialogOpen}
-          onProjectUpdated={() => {
-            onProjectUpdated();
-            setEditDialogOpen(false);
-          }}
-        />
-      )}
     </>
   );
 }

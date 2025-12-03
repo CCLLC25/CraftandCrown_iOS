@@ -17,6 +17,7 @@ export interface Project {
   status: 'planning' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
   client_id: string;
   client_name: string;
+  assigned_to?: string;
   start_date?: Date;
   end_date?: Date;
   budget?: number;

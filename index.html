@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/x-icon" href="/icon-192.png" />
     <title>Craft & Crown - Client Portal</title>
 
     <meta name="description" content="Premium general contracting client portal for Craft & Crown, Charlotte NC. Secure project management, messaging, scheduling and emergency support." />
@@ -11,8 +12,29 @@
     <!-- PWA Theme Color -->
     <meta name="theme-color" content="#f5a11b" />
 
-    <!-- Apple Touch Icon for iOS homescreen -->
-    <link rel="apple-touch-icon" href="https://i.imgur.com/tR4yJXo.png" />
+    <!-- iOS Icon Cache Busting & Optimization -->
+    <link rel="apple-touch-icon" href="/icon-192.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icon-192.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icon-512.png?v=2.0" />
+    <link rel="apple-touch-icon" sizes="167x167" href="/icon-192.png?v=2.0" />
+    
+    <!-- iOS Status Bar & Splash Screen -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Craft & Crown" />
+    
+    <!-- Modern PWA Meta Tags -->
+    <meta name="application-name" content="Craft & Crown" />
+    <meta name="msapplication-TileColor" content="#f5a11b" />
+    <meta name="msapplication-config" content="none" />
+    
+    <!-- iOS Splash Screen Images (prevents white flash) -->
+    <link rel="apple-touch-startup-image" href="/icon-512.png?v=2.0" />
+    
+    <!-- Force iOS to refresh icon cache -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
 
     <meta property="og:title" content="Craft & Crown - Client Portal" />
     <meta property="og:description" content="Premium general contracting client portal for Craft & Crown, Charlotte NC. Secure project management, messaging, scheduling and emergency support." />
@@ -51,5 +73,31 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    
+    <!-- iOS Icon Cache Busting Script -->
+    <script>
+      // Force iOS to refresh icon cache
+      if (navigator.userAgent.includes('iPhone') || navigator.userAgent.includes('iPad')) {
+        // Add timestamp to force refresh
+        const timestamp = Date.now();
+        const icons = document.querySelectorAll('link[rel*="apple-touch"]');
+        
+        icons.forEach(icon => {
+          const href = icon.getAttribute('href');
+          if (href && !href.includes('?v=')) {
+            icon.setAttribute('href', href + '?v=' + timestamp);
+          }
+        });
+        
+        // Force reload if this is a PWA launch
+        if (window.navigator.standalone) {
+          // This is a PWA launch, force refresh icons
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = '/icon-192.png?v=' + timestamp;
+          document.head.appendChild(link);
+        }
+      }
+    </script>
   </body>
 </html>

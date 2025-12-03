@@ -67,6 +67,21 @@
     @apply bg-background text-foreground font-sans;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+  
+  /* Mobile PWA scroll reset */
+  html, body {
+    scroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
+  }
+  
+  /* Prevent iOS from remembering scroll position */
+  @supports (-webkit-touch-callout: none) {
+    html, body {
+      -webkit-scroll-behavior: auto;
+      scroll-behavior: auto;
+    }
+  }
 }
 
 @layer components {
@@ -107,6 +122,30 @@
 
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-muted-foreground/50;
+}
+
+/* Sidebar-specific scrollbar */
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-muted-foreground/20 rounded-full;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  @apply bg-muted-foreground/40;
+}
+
+/* Mobile scrollbar */
+@media (max-width: 768px) {
+  .sidebar-scrollbar::-webkit-scrollbar {
+    width: 3px;
+  }
 }
 
 /* Smooth scrolling */

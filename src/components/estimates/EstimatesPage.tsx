@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Download, MoreHorizontal, ExternalLink, Plus, Save, X } from 'lucide-react';
+import { Plus, FileText, Send, Eye, Edit, Trash2 } from 'lucide-react';
 import { faker } from '@faker-js/faker';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -32,6 +32,7 @@ import {
 import { Estimate, User } from '@/types';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 
 // Form schema for manual entry
@@ -72,6 +73,7 @@ const SIMPLYWISE_URL = 'https://craftcrown.simplywise.com';
 
 export function EstimatesPage() {
   const { toast } = useToast();
+  const { user, isAdmin } = useAuth();
   const [estimates, setEstimates] = useState<Estimate[]>([]);
   const [clients, setClients] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -100,7 +102,7 @@ export function EstimatesPage() {
         setLoading(true);
 
         // Load estimates from Supabase
-        const { data: estimatesData, error: estimatesError } = await supabase
+        let estimatesQuery = supabase
           .from('estimates')
           .select(`
             *,
@@ -108,29 +110,87 @@ export function EstimatesPage() {
           `)
           .order('created_at', { ascending: false });
 
+        // If not admin, only show estimates for the current user
+        if (!isAdmin && user?.id) {
+          estimatesQuery = estimatesQuery.eq('client_id', user.id);
+        }
+
+        const { data: estimatesData, error: estimatesError } = await estimatesQuery;
+
         if (estimatesError) {
           console.error('Error loading estimates:', estimatesError);
           // If estimates table doesn't exist, show mock data with warning
-          setEstimates(generateMockEstimates());
+          const mockData = generateMockEstimates();
+          setEstimates(mockData);
           toast({
             title: "Using Demo Data",
             description: "Estimates table not found. Contact admin to enable data persistence.",
             variant: "destructive",
           });
         } else {
-          setEstimates(estimatesData || []);
+          // If no data from database, still show mock data for demo
+          if (estimatesData && estimatesData.length > 0) {
+            // Map the database data to match our Estimate interface
+            const mappedEstimates = estimatesData.map(est => ({
+              id: est.id,
+              estimate_number: est.title?.split(' - ')[0] || `EST-${est.id.slice(0, 8)}`,
+              project_name: est.title || est.description || 'Unknown Project',
+              client_name: est.client?.full_name || 'No Client',
+              client_id: est.client_id,
+              amount: est.total_amount || 0,
+              status: est.status || 'draft',
+              created_at: est.created_at || new Date().toISOString(),
+              simplywise_url: est.notes || null
+            }));
+            
+            // For clients, only show their own estimates
+            if (!isAdmin && user?.id) {
+              const filteredEstimates = mappedEstimates.filter(est => est.client_id === user.id);
+              setEstimates(filteredEstimates);
+            } else {
+              setEstimates(mappedEstimates);
+            }
+          } else {
+            // Generate mock estimates for demo
+            const mockEstimates = generateMockEstimates();
+            
+            // For clients, only show estimates for their projects
+            if (!isAdmin && user?.id) {
+              // Filter mock estimates to only show client's projects
+              const clientMockEstimates = mockEstimates.filter((_, index) => {
+                // Simple logic: show first 3 estimates for demo client
+                return index < 3;
+              });
+              setEstimates(clientMockEstimates);
+            } else {
+              setEstimates(mockEstimates);
+            }
+          }
         }
 
         // Load clients
-        const { data: users, error: usersError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('role', 'client');
+        if (isAdmin) {
+          // Admins can see all clients
+          const { data: users, error: usersError } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('role', 'client');
 
-        if (usersError) {
-          console.error('Error loading clients:', usersError);
+          if (usersError) {
+            console.error('Error loading clients:', usersError);
+          } else {
+            setClients(users || []);
+          }
         } else {
-          setClients(users || []);
+          // Clients only see themselves
+          if (user?.id) {
+            setClients([{
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              role: 'client'
+            }]);
+          }
         }
       } catch (error) {
         console.error('Error loading data:', error);
@@ -144,6 +204,108 @@ export function EstimatesPage() {
     loadData();
   }, []);
 
+  const handleEdit = (estimate: Estimate) => {
+    setEditingEstimate(estimate);
+    setShowEditDialog(true);
+  };
+
+  const downloadPDF = async (estimate: Estimate) => {
+    try {
+      // Create a simple PDF-like structure using HTML
+      const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Estimate - ${estimate.project_name || 'Project'}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 40px; }
+            .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; }
+            .company-name { font-size: 24px; font-weight: bold; color: #333; }
+            .estimate-title { font-size: 18px; color: #666; margin-top: 10px; }
+            .section { margin: 20px 0; }
+            .section-title { font-size: 16px; font-weight: bold; color: #333; margin-bottom: 10px; }
+            .row { display: flex; justify-content: space-between; margin: 10px 0; }
+            .label { font-weight: bold; color: #555; }
+            .value { color: #333; }
+            .amount { font-size: 18px; font-weight: bold; color: #22c55e; }
+            .footer { margin-top: 40px; text-align: center; color: #666; font-size: 12px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="company-name">Craft & Crown LLC</div>
+            <div class="estimate-title">ESTIMATE</div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title">Project Details</div>
+            <div class="row">
+              <span class="label">Project Name:</span>
+              <span class="value">${estimate.project_name || 'N/A'}</span>
+            </div>
+            <div class="row">
+              <span class="label">Client:</span>
+              <span class="value">${estimate.client_name || 'No Client Assigned'}</span>
+            </div>
+            <div class="row">
+              <span class="label">Estimate Date:</span>
+              <span class="value">${new Date(estimate.created_at).toLocaleDateString()}</span>
+            </div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title">Financial Summary</div>
+            <div class="row">
+              <span class="label">Total Amount:</span>
+              <span class="amount">$${(estimate.amount || 0).toLocaleString()}</span>
+            </div>
+            <div class="row">
+              <span class="label">Status:</span>
+              <span class="value">${statusConfig[estimate.status]?.label || estimate.status}</span>
+            </div>
+          </div>
+          
+          <div class="section">
+            <div class="section-title">Additional Information</div>
+            <div class="row">
+              <span class="label">Description:</span>
+              <span class="value">${estimate.description || 'No additional description'}</span>
+            </div>
+          </div>
+          
+          <div class="footer">
+            <p>This estimate was generated by Craft & Crown LLC</p>
+            <p>For questions, contact: craftandcrownllc@gmail.com</p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      // Create a blob and download
+      const blob = new Blob([htmlContent], { type: 'text/html' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `estimate-${estimate.project_name?.replace(/[^a-zA-Z0-9]/g, '-') || 'project'}-${new Date(estimate.created_at).toISOString().split('T')[0]}.html`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        title: "PDF Downloaded",
+        description: "Estimate has been downloaded successfully.",
+      });
+    } catch (error) {
+      console.error('Error downloading PDF:', error);
+      toast({
+        title: "Download Failed",
+        description: "Failed to download the estimate. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   const openSimplywise = () => {
     window.open(SIMPLYWISE_URL, '_blank', 'noopener,noreferrer');
   };
@@ -155,7 +317,7 @@ export function EstimatesPage() {
       const estimateData = {
         title: `${data.simplywise_number} - ${data.project_name}`,
         description: data.description || `Project: ${data.project_name}\nClient: ${selectedClient ? selectedClient.name : data.client_name}\nSimplyWise URL: ${data.simplywise_url || 'N/A'}`,
-        client_id: data.client_id === 'new' || !data.client_id ? null : data.client_id,
+        client_id: (data.client_id === 'new' || data.client_id === 'later' || !data.client_id) ? null : data.client_id,
         total_amount: parseFloat(data.amount),
         status: data.status,
         notes: data.simplywise_url || null,
@@ -204,30 +366,6 @@ export function EstimatesPage() {
     }
   };
 
-  const handleEdit = (estimate: any) => {
-    setEditingEstimate(estimate);
-
-    // Parse the title to extract estimate number and project name
-    const titleParts = estimate.title?.split(' - ') || ['', ''];
-    const estimateNumber = titleParts[0] || estimate.title || '';
-    const projectName = titleParts[1] || 'Unknown Project';
-
-    // Extract client name from linked client or description
-    const clientName = estimate.client?.full_name || 'Unknown Client';
-
-    form.reset({
-      simplywise_number: estimateNumber,
-      client_id: estimate.client_id || '',
-      client_name: clientName,
-      project_name: projectName,
-      amount: estimate.total_amount?.toString() || '0',
-      status: estimate.status || 'draft',
-      description: estimate.description || '',
-      simplywise_url: estimate.notes || '',
-    });
-    setShowEditDialog(true);
-  };
-
   const handleCancel = () => {
     form.reset();
     setShowQuickEntry(false);
@@ -259,7 +397,7 @@ export function EstimatesPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto p-4 sm:p-6 space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -267,23 +405,33 @@ export function EstimatesPage() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Estimates</h1>
-            <p className="text-muted-foreground">
-              Create estimates with SimplyWise, then log them here for tracking.
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              {isAdmin ? 'Estimates' : 'My Estimates'}
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground">
+              {isAdmin 
+                ? 'Create estimates with SimplyWise, then log them here for tracking.'
+                : 'View your project estimates and their current status.'
+              }
             </p>
           </div>
-          <Button
-            onClick={() => setShowQuickEntry(!showQuickEntry)}
-            className={showQuickEntry ? 'variant-outline' : ''}
-          >
-            {showQuickEntry ? <X className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
-            {showQuickEntry ? 'Cancel' : 'Log Estimate'}
-          </Button>
+          {isAdmin && (
+            <Button
+              onClick={() => setShowQuickEntry(!showQuickEntry)}
+              className={cn(
+                "w-full sm:w-auto",
+                showQuickEntry ? 'variant-outline' : ''
+              )}
+            >
+              {showQuickEntry ? <Trash2 className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+              {showQuickEntry ? 'Cancel' : 'Log Estimate'}
+            </Button>
+          )}
         </div>
       </motion.div>
 
       {/* --- QUICK ENTRY FORM --- */}
-      {showQuickEntry && (
+      {showQuickEntry && isAdmin && (
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: 'auto' }}
@@ -382,7 +530,7 @@ export function EstimatesPage() {
                             <Input
                               placeholder="Client or company name"
                               {...field}
-                              disabled={form.watch('client_id') && form.watch('client_id') !== 'new'}
+                              disabled={Boolean(form.watch('client_id') && form.watch('client_id') !== 'new')}
                             />
                           </FormControl>
                           <FormMessage />
@@ -463,11 +611,11 @@ export function EstimatesPage() {
 
                   <div className="flex gap-2 pt-4">
                     <Button type="submit" className="flex-1">
-                      <Save className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4 mr-2" />
                       {editingEstimate ? 'Update Estimate' : 'Log Estimate'}
                     </Button>
                     <Button type="button" variant="outline" onClick={handleCancel}>
-                      <X className="h-4 w-4 mr-2" />
+                      <Trash2 className="h-4 w-4 mr-2" />
                       Cancel
                     </Button>
                   </div>
@@ -496,7 +644,7 @@ export function EstimatesPage() {
               Click the button below to open the Simplywise editor in a new tab. You'll be able to build your estimate using their powerful tools.
             </p>
             <Button size="lg" onClick={openSimplywise}>
-              <ExternalLink className="mr-2 h-4 w-4" />
+              <Send className="mr-2 h-4 w-4" />
               Launch Simplywise Editor
             </Button>
           </CardContent>
@@ -546,10 +694,10 @@ export function EstimatesPage() {
                 <TableBody>
                   {estimates.map((estimate) => (
                     <TableRow key={estimate.id}>
-                      <TableCell className="font-medium">{estimate.title?.split(' - ')[0] || estimate.title || 'N/A'}</TableCell>
+                      <TableCell className="font-medium">{estimate.estimate_number || 'N/A'}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          {estimate.client?.full_name || 'No Client Assigned'}
+                          {estimate.client_name || 'No Client Assigned'}
                           {estimate.client_id && (
                             <Badge variant="secondary" className="text-xs">
                               Registered
@@ -557,8 +705,8 @@ export function EstimatesPage() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>{estimate.title?.includes(' - ') ? estimate.title.split(' - ').slice(1).join(' - ') : estimate.title || 'Unknown Project'}</TableCell>
-                      <TableCell className="text-right">${(estimate.total_amount || 0).toLocaleString()}</TableCell>
+                      <TableCell>{estimate.project_name || 'Unknown Project'}</TableCell>
+                      <TableCell className="text-right">${(estimate.amount || 0).toLocaleString()}</TableCell>
                       <TableCell className="text-center">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
@@ -590,7 +738,7 @@ export function EstimatesPage() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon">
-                              <MoreHorizontal className="h-4 w-4" />
+                              <Edit className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
@@ -599,11 +747,11 @@ export function EstimatesPage() {
                               Edit Details
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
-                              <ExternalLink className="mr-2 h-4 w-4" />
+                              <Eye className="mr-2 h-4 w-4" />
                               View in SimplyWise
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" />
+                            <DropdownMenuItem onClick={() => downloadPDF(estimate)}>
+                              <FileText className="mr-2 h-4 w-4" />
                               Download PDF
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -625,11 +773,11 @@ export function EstimatesPage() {
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold text-sm text-muted-foreground">ESTIMATE</p>
-                          <p className="font-bold text-lg">{estimate.title?.split(' - ')[0] || estimate.title || 'N/A'}</p>
+                          <p className="font-bold text-lg">{estimate.project_name?.split(' - ')[0] || estimate.project_name || 'N/A'}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-sm text-muted-foreground">AMOUNT</p>
-                          <p className="font-bold text-lg text-green-600">${(estimate.total_amount || 0).toLocaleString()}</p>
+                          <p className="font-bold text-lg text-green-600">${(estimate.amount || 0).toLocaleString()}</p>
                         </div>
                       </div>
 
@@ -638,7 +786,7 @@ export function EstimatesPage() {
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Client</p>
                           <div className="flex items-center gap-2">
-                            <p className="font-medium">{estimate.client?.full_name || 'No Client Assigned'}</p>
+                            <p className="font-medium">{estimate.client_name || 'No Client Assigned'}</p>
                             {estimate.client_id && (
                               <Badge variant="secondary" className="text-xs">
                                 Registered
@@ -648,7 +796,7 @@ export function EstimatesPage() {
                         </div>
                         <div>
                           <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Project</p>
-                          <p className="text-sm text-muted-foreground">{estimate.title?.includes(' - ') ? estimate.title.split(' - ').slice(1).join(' - ') : estimate.title || 'Unknown Project'}</p>
+                          <p className="text-sm text-muted-foreground">{estimate.project_name?.includes(' - ') ? estimate.project_name.split(' - ').slice(1).join(' - ') : estimate.project_name || 'Unknown Project'}</p>
                         </div>
                       </div>
 
@@ -688,7 +836,7 @@ export function EstimatesPage() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm">
-                              <MoreHorizontal className="h-4 w-4" />
+                              <Edit className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
@@ -697,11 +845,11 @@ export function EstimatesPage() {
                               Edit Details
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={estimate.simplywise_url ? () => window.open(estimate.simplywise_url, '_blank') : openSimplywise}>
-                              <ExternalLink className="mr-2 h-4 w-4" />
+                              <Eye className="mr-2 h-4 w-4" />
                               View in SimplyWise
                             </DropdownMenuItem>
-                            <DropdownMenuItem>
-                              <Download className="mr-2 h-4 w-4" />
+                            <DropdownMenuItem onClick={() => downloadPDF(estimate)}>
+                              <FileText className="mr-2 h-4 w-4" />
                               Download PDF
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -771,9 +919,13 @@ export function EstimatesPage() {
                       <Select
                         onValueChange={(value) => {
                           field.onChange(value);
-                          const selectedClient = clients.find(c => c.id === value);
-                          if (selectedClient) {
-                            form.setValue('client_name', selectedClient.name);
+                          if (value === 'new' || value === 'later') {
+                            form.setValue('client_name', '');
+                          } else {
+                            const selectedClient = clients.find(c => c.id === value);
+                            if (selectedClient) {
+                              form.setValue('client_name', selectedClient.name);
+                            }
                           }
                         }}
                         value={field.value}
@@ -785,6 +937,7 @@ export function EstimatesPage() {
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="new">+ Add New Client</SelectItem>
+                          <SelectItem value="later">Add Later (Not Registered Yet)</SelectItem>
                           {clients.map((client) => (
                             <SelectItem key={client.id} value={client.id}>
                               {client.name} ({client.email})
@@ -803,7 +956,7 @@ export function EstimatesPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {form.watch('client_id') === 'new' || !form.watch('client_id')
+                        {form.watch('client_id') === 'new' || form.watch('client_id') === 'later'
                           ? 'Client Name'
                           : 'Client Name (Auto-filled)'
                         }
@@ -812,7 +965,7 @@ export function EstimatesPage() {
                         <Input
                           placeholder="Client or company name"
                           {...field}
-                          disabled={form.watch('client_id') && form.watch('client_id') !== 'new'}
+                          disabled={Boolean(form.watch('client_id') && form.watch('client_id') !== 'new' && form.watch('client_id') !== 'later')}
                         />
                       </FormControl>
                       <FormMessage />
@@ -893,11 +1046,11 @@ export function EstimatesPage() {
 
               <div className="flex gap-2 pt-4">
                 <Button type="submit" className="flex-1">
-                  <Save className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4 mr-2" />
                   Update Estimate
                 </Button>
                 <Button type="button" variant="outline" onClick={handleCancel}>
-                  <X className="h-4 w-4 mr-2" />
+                  <Trash2 className="h-4 w-4 mr-2" />
                   Cancel
                 </Button>
               </div>

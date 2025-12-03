@@ -12,7 +12,8 @@ import { ProjectEditDialog } from './ProjectEditDialog';
 import { ProjectDetailsDialog } from './ProjectDetailsDialog';
 import { ProjectMobileCard } from './ProjectMobileCard';
 import { UserForm } from '@/components/users/UserForm';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -41,12 +42,13 @@ function extractProgressFromDescription(description: string): number {
 }
 
 export function ProjectsPage() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, user } = useAuth();
   const { toast } = useToast();
   
   const [projects, setProjects] = useState<Project[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [usersLoading, setUsersLoading] = useState(true);
 
   const [isProjectSheetOpen, setIsProjectSheetOpen] = useState(false);
   const [isUserSheetOpen, setIsUserSheetOpen] = useState(false);
@@ -58,9 +60,14 @@ export function ProjectsPage() {
 
   const fetchUsersAndProjects = async () => {
     setLoading(true);
+    setUsersLoading(true);
     
-    // Fetch users first
-    const { data: profiles, error: userError } = await supabase.from('profiles').select('*');
+    // Fetch users first - get all profiles for better selection
+    const { data: profiles, error: userError } = await supabase
+      .from('profiles')
+      .select('*')
+      .order('full_name', { ascending: true });
+      
     if (userError) {
       toast({ variant: 'destructive', title: 'Error fetching users', description: userError.message });
       setUsers([]);
@@ -74,9 +81,20 @@ export function ProjectsPage() {
       }));
       setUsers(mappedUsers);
     }
+    setUsersLoading(false);
 
-    // Fetch projects
-    const { data: projectData, error: projectError } = await supabase.from('projects').select('*, client:profiles(full_name)');
+    // Fetch projects with real-time data
+    let projectsQuery = supabase
+      .from('projects')
+      .select('*, client:profiles(full_name), assigned_to:profiles(full_name)');
+    
+    // CRITICAL SECURITY FIX: Clients only see their own projects
+    if (!isAdmin && user?.id) {
+      projectsQuery = projectsQuery.eq('client_id', user.id);
+    }
+      
+    const { data: projectData, error: projectError } = await projectsQuery;
+      
     if (projectError) {
       toast({ variant: 'destructive', title: 'Error fetching projects', description: projectError.message });
       setProjects([]);
@@ -88,6 +106,7 @@ export function ProjectsPage() {
         status: p.status,
         client_id: p.client_id,
         client_name: p.client?.full_name || (p.client_id ? 'Unknown Client' : 'No Client Assigned'),
+        assigned_to: p.assigned_to,
         start_date: p.start_date ? new Date(p.start_date) : undefined,
         end_date: p.end_date ? new Date(p.end_date) : undefined,
         budget: p.budget,
@@ -100,12 +119,41 @@ export function ProjectsPage() {
       }));
       setProjects(mappedProjects);
     }
-
+    
     setLoading(false);
   };
 
   useEffect(() => {
     fetchUsersAndProjects();
+
+    // Set up real-time subscription for projects
+    const projectsSubscription = supabase
+      .channel('projects_changes')
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'projects' }, 
+        () => {
+          // Refresh projects when changes occur
+          fetchUsersAndProjects();
+        }
+      )
+      .subscribe();
+
+    // Set up real-time subscription for profiles (users)
+    const profilesSubscription = supabase
+      .channel('profiles_changes')
+      .on('postgres_changes', 
+        { event: '*', schema: 'public', table: 'profiles' }, 
+        () => {
+          // Refresh users when changes occur
+          fetchUsersAndProjects();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      projectsSubscription.unsubscribe();
+      profilesSubscription.unsubscribe();
+    };
   }, []);
 
   const handleCreateNewProject = () => {
@@ -118,6 +166,24 @@ export function ProjectsPage() {
   };
 
   const handleEdit = (project: Project) => {
+    // Only admins can edit projects
+    if (!isAdmin) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Access Denied', 
+        description: 'Only administrators can edit projects. Please contact support if you need changes.' 
+      });
+      return;
+    }
+
+    if (users.length === 0) {
+      toast({ 
+        variant: 'destructive', 
+        title: 'Loading...', 
+        description: 'Please wait for user data to load before editing.' 
+      });
+      return;
+    }
     setEditingProject(project);
     setEditDialogOpen(true);
   };
@@ -171,31 +237,23 @@ export function ProjectsPage() {
   };
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="container mx-auto p-4 sm:p-6 space-y-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
-            <p className="text-muted-foreground">
-              View, create, and manage all client projects.
-            </p>
-          </div>
-          {isAdmin && (
-            <div className="flex gap-2">
-              <Button onClick={handleCreateNewUser} variant="outline">
-                <UserPlus className="h-4 w-4 mr-2" />
-                Create Client
-              </Button>
-              <Button onClick={handleCreateNewProject}>
-                <Plus className="h-4 w-4 mr-2" />
-                Create Project
-              </Button>
-            </div>
-          )}
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            {isAdmin ? 'Projects' : 'My Projects'}
+          </h1>
+          <p className="text-muted-foreground text-sm sm:text-base">
+            {isAdmin 
+              ? 'Manage all client projects and track progress'
+              : `Welcome back, ${user?.name || 'Client'}! Here are your active projects and their current status.`
+            }
+          </p>
         </div>
       </motion.div>
 
@@ -210,10 +268,27 @@ export function ProjectsPage() {
           </div>
         ) : (
           <>
+            {/* Create Project Button - Admin Only */}
+            {isAdmin && (
+              <div className="flex justify-center mb-6">
+                <Button 
+                  onClick={handleCreateNewProject} 
+                  className="w-full max-w-md bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 border-0 py-6 text-lg font-semibold"
+                >
+                  <Plus className="h-5 w-5 mr-3" />
+                  Create New Project
+                </Button>
+              </div>
+            )}
+            
             {/* Desktop Table View */}
             <div className="hidden md:block">
               <DataTable
-                columns={columns({ onEdit: handleEdit, onDelete: handleDelete, onViewDetails: handleViewDetails, isAdmin })}
+                columns={columns({ 
+                  onDelete: isAdmin ? handleDelete : undefined, 
+                  onViewDetails: handleViewDetails, 
+                  isAdmin 
+                })}
                 data={projects}
               />
             </div>
@@ -230,8 +305,7 @@ export function ProjectsPage() {
                   <ProjectMobileCard
                     key={project.id}
                     project={project}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
+                    onDelete={isAdmin ? handleDelete : undefined}
                     onViewDetails={handleViewDetails}
                     onProjectUpdated={fetchUsersAndProjects}
                   />
@@ -242,56 +316,64 @@ export function ProjectsPage() {
         )}
       </motion.div>
 
-      <Sheet open={isProjectSheetOpen} onOpenChange={setIsProjectSheetOpen}>
-        <SheetContent className="sm:max-w-2xl w-full">
-          <SheetHeader>
-            <SheetTitle>{selectedProject ? 'Edit Project' : 'Create New Project'}</SheetTitle>
-          </SheetHeader>
-          <ProjectForm
-            project={selectedProject}
-            users={users}
-            onSubmit={handleProjectFormSubmit}
-            onCancel={() => setIsProjectSheetOpen(false)}
-          />
-        </SheetContent>
-      </Sheet>
+      {/* Project Form Dialog - Admin Only */}
+      {isAdmin && (
+        <Dialog open={isProjectSheetOpen} onOpenChange={setIsProjectSheetOpen}>
+          <DialogContent className="sm:max-w-4xl w-full max-h-[95vh] overflow-hidden p-0">
+            <ProjectForm
+              project={selectedProject}
+              users={users}
+              onSubmit={handleProjectFormSubmit}
+              onCancel={() => setIsProjectSheetOpen(false)}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
 
-      <Sheet open={isUserSheetOpen} onOpenChange={setIsUserSheetOpen}>
-        <SheetContent className="sm:max-w-md w-full">
-          <SheetHeader>
-            <SheetTitle>Create New Client</SheetTitle>
-          </SheetHeader>
-          <UserForm
-            onSubmitSuccess={handleUserFormSubmit}
-            onCancel={() => setIsUserSheetOpen(false)}
-          />
-        </SheetContent>
-      </Sheet>
+      {/* User Form Sheet - Admin Only */}
+      {isAdmin && (
+        <Sheet open={isUserSheetOpen} onOpenChange={setIsUserSheetOpen}>
+          <SheetContent className="sm:max-w-md w-full">
+            <SheetHeader>
+              <SheetTitle>Create New Client</SheetTitle>
+              <SheetDescription>
+                Add a new client profile to the system. This client can then be assigned to projects.
+              </SheetDescription>
+            </SheetHeader>
+            <UserForm
+              onSubmitSuccess={handleUserFormSubmit}
+              onCancel={() => setIsUserSheetOpen(false)}
+            />
+          </SheetContent>
+        </Sheet>
+      )}
 
-      {/* Project Edit Dialog */}
-      <ProjectEditDialog
-        project={editingProject}
-        open={editDialogOpen}
-        onOpenChange={setEditDialogOpen}
-        users={users}
-        onProjectUpdated={() => {
-          fetchUsersAndProjects();
-          setEditingProject(null);
-        }}
-      />
+      {/* Project Edit Dialog - Admin Only */}
+      {isAdmin && (
+        <ProjectEditDialog
+          project={editingProject}
+          open={editDialogOpen}
+          onOpenChange={setEditDialogOpen}
+          users={users}
+          onProjectUpdated={() => {
+            fetchUsersAndProjects();
+            setEditingProject(null);
+          }}
+        />
+      )}
 
       {/* Project Details Dialog */}
       <ProjectDetailsDialog
         project={viewingProject}
         open={detailsDialogOpen}
         onOpenChange={setDetailsDialogOpen}
-        onEdit={() => {
+        onEdit={isAdmin ? () => {
           if (viewingProject) {
             setEditingProject(viewingProject);
             setEditDialogOpen(true);
             setDetailsDialogOpen(false);
           }
-        }}
+        } : undefined}
       />
     </div>
   );

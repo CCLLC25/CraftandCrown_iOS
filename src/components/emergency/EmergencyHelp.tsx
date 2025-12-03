@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { useAuth } from '@/contexts/AuthContext';
 import { 
   Video, 
   Phone, 
@@ -17,12 +18,16 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { PriorityChatDialog } from './PriorityChatDialog';
+import { AdminEmergencyDashboard } from './AdminEmergencyDashboard';
 
 export function EmergencyHelp() {
+  const { user } = useAuth();
   const [isInCall, setIsInCall] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);
   const [message, setMessage] = useState('');
+  const [showPriorityChat, setShowPriorityChat] = useState(false);
 
   const startEmergencyCall = () => {
     setIsInCall(true);
@@ -113,8 +118,14 @@ export function EmergencyHelp() {
     );
   }
 
+  // Show admin dashboard for admins, regular emergency options for users
+  // We'll let the server-side RLS handle this, but show admin dashboard if user has admin role
+  if (user?.role === 'admin') {
+    return <AdminEmergencyDashboard />;
+  }
+
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="container mx-auto p-4 sm:p-6 max-w-4xl">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -128,8 +139,8 @@ export function EmergencyHelp() {
               <Video className="h-8 w-8 text-white" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold">Emergency Help</h1>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <h1 className="text-2xl sm:text-3xl font-bold">Emergency Help</h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
             Need immediate assistance? Connect with our expert team for instant video support, 
             screen sharing, and real-time problem solving.
           </p>
@@ -137,28 +148,28 @@ export function EmergencyHelp() {
 
         {/* Emergency Alert */}
         <Alert className="border-destructive">
-          <AlertDescription>
+          <AlertDescription className="text-sm">
             <strong>Available 24/7:</strong> Our emergency support team is ready to help with urgent issues. 
             For life-threatening emergencies, please call 911 immediately.
           </AlertDescription>
         </Alert>
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Quick Actions - Mobile: Stacked, Desktop: Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
             <Card className="cursor-pointer border-destructive/50 hover:border-destructive transition-colors">
-              <CardContent className="p-6 text-center">
-                <Video className="h-12 w-12 text-destructive mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Instant Video Call</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+              <CardContent className="p-4 sm:p-6 text-center">
+                <Video className="h-10 w-10 sm:h-12 sm:w-12 text-destructive mx-auto mb-3 sm:mb-4" />
+                <h3 className="font-semibold mb-2 text-sm sm:text-base">Instant Video Call</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                   Connect immediately with screen sharing
                 </p>
                 <Button 
                   variant="destructive" 
-                  className="w-full"
+                  className="w-full text-sm sm:text-base py-2 sm:py-3"
                   onClick={startEmergencyCall}
                 >
                   Start Video Call
@@ -172,15 +183,15 @@ export function EmergencyHelp() {
             whileTap={{ scale: 0.98 }}
           >
             <Card className="cursor-pointer hover:border-primary transition-colors">
-              <CardContent className="p-6 text-center">
-                <Phone className="h-12 w-12 text-primary mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Emergency Phone</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+              <CardContent className="p-4 sm:p-6 text-center">
+                <Phone className="h-10 w-10 sm:h-12 sm:w-12 text-primary mx-auto mb-3 sm:mb-4" />
+                <h3 className="font-semibold mb-2 text-sm sm:text-base">Emergency Phone</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                   Call our 24/7 emergency hotline
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="w-full text-sm sm:text-base py-2 sm:py-3"
                   onClick={() => window.location.href = 'tel:704-654-5883'}
                 >
                   Call (704) 654-5883
@@ -192,20 +203,21 @@ export function EmergencyHelp() {
           <motion.div
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
+            className="sm:col-span-2 lg:col-span-1"
           >
             <Card className="cursor-pointer hover:border-primary transition-colors">
-              <CardContent className="p-6 text-center">
-                <MessageCircle className="h-12 w-12 text-primary mx-auto mb-4" />
-                <h3 className="font-semibold mb-2">Priority Chat</h3>
-                <p className="text-sm text-muted-foreground mb-4">
+              <CardContent className="p-4 sm:p-6 text-center">
+                <MessageCircle className="h-10 w-10 sm:h-12 sm:w-12 text-primary mx-auto mb-3 sm:mb-4" />
+                <h3 className="font-semibold mb-2 text-sm sm:text-base">Priority Chat</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
                   Start an urgent chat session
                 </p>
                 <Button
                   variant="outline"
-                  className="w-full"
-                  onClick={() => window.location.href = '/messages'}
+                  className="w-full text-sm sm:text-base py-2 sm:py-3"
+                  onClick={() => setShowPriorityChat(true)}
                 >
-                  Start Chat
+                  Start Priority Chat
                 </Button>
               </CardContent>
             </Card>
@@ -214,19 +226,19 @@ export function EmergencyHelp() {
 
         {/* Issue Description */}
         <Card>
-          <CardHeader>
-            <CardTitle>Describe Your Emergency</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg sm:text-xl">Describe Your Emergency</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Textarea
               placeholder="Please describe the emergency situation in detail. Include any immediate safety concerns..."
-              className="min-h-[100px]"
+              className="min-h-[100px] text-sm sm:text-base"
             />
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <Button
                 variant="outline"
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 text-sm sm:text-base py-2 sm:py-3"
                 onClick={() => {
                   const input = document.createElement('input');
                   input.type = 'file';
@@ -248,7 +260,7 @@ export function EmergencyHelp() {
               </Button>
               <Button
                 variant="outline"
-                className="flex items-center gap-2"
+                className="flex items-center gap-2 text-sm sm:text-base py-2 sm:py-3"
                 onClick={() => {
                   const input = document.createElement('input');
                   input.type = 'file';
@@ -274,8 +286,8 @@ export function EmergencyHelp() {
 
         {/* Recent Emergency Sessions */}
         <Card>
-          <CardHeader>
-            <CardTitle>Recent Emergency Sessions</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg sm:text-xl">Recent Emergency Sessions</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -293,14 +305,14 @@ export function EmergencyHelp() {
                   status: 'Follow-up scheduled'
                 }
               ].map((session, index) => (
-                <div key={index} className="flex items-center justify-between p-3 border rounded">
-                  <div>
-                    <p className="font-medium">{session.issue}</p>
-                    <p className="text-sm text-muted-foreground">
+                <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 border rounded gap-2 sm:gap-0">
+                  <div className="flex-1">
+                    <p className="font-medium text-sm sm:text-base">{session.issue}</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">
                       {session.date} • {session.duration}
                     </p>
                   </div>
-                  <Badge variant={session.status === 'Resolved' ? 'default' : 'secondary'}>
+                  <Badge variant={session.status === 'Resolved' ? 'default' : 'secondary'} className="w-fit text-xs">
                     {session.status}
                   </Badge>
                 </div>
@@ -309,6 +321,12 @@ export function EmergencyHelp() {
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Priority Chat Dialog */}
+      <PriorityChatDialog
+        open={showPriorityChat}
+        onOpenChange={setShowPriorityChat}
+      />
     </div>
   );
 }

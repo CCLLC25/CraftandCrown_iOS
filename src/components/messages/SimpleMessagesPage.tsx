@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +39,7 @@ export function SimpleMessagesPage() {
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
 
   // Fetch projects with message counts
   useEffect(() => {
@@ -95,7 +96,7 @@ export function SimpleMessagesPage() {
     };
 
     fetchProjects();
-  }, [toast]);
+  }, [toast, user, isAdmin]);
 
   // Fetch messages for selected project
   useEffect(() => {
@@ -171,7 +172,7 @@ export function SimpleMessagesPage() {
       const newMsg: SimpleMessage = {
         id: sentMessage.id,
         content: sentMessage.content,
-        sender_name: sentMessage.sender?.full_name || user.name,
+        sender_name: user.name,
         is_from_contractor: isAdmin,
         created_at: sentMessage.created_at,
       };
@@ -297,7 +298,28 @@ export function SimpleMessagesPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex">
+    <>
+      {/* Top Banner - Start Conversation */}
+      <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-background border-b">
+        <div className="container mx-auto p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">Messages & Conversations</h1>
+              <p className="text-muted-foreground">Stay connected with your project teams</p>
+            </div>
+            <Button 
+              onClick={() => setShowNewChatDialog(true)} 
+              size="lg"
+              className="bg-primary hover:bg-primary/90 shadow-lg"
+            >
+              <MessageSquare className="h-5 w-5 mr-2" />
+              Start New Conversation
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="h-[calc(100vh-200px)] flex">
       {/* Project List */}
       <div className={cn(
         'w-full lg:w-80 border-r',
@@ -430,5 +452,42 @@ export function SimpleMessagesPage() {
         )}
       </div>
     </div>
+
+    {/* Simple New Chat Dialog */}
+    {showNewChatDialog && (
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="bg-background rounded-lg max-w-md w-full p-6">
+          <h2 className="text-xl font-semibold mb-4">Start New Conversation</h2>
+          <p className="text-muted-foreground mb-6">
+            Select a project to start a new conversation or create a new project.
+          </p>
+          <div className="space-y-3">
+            {projects.map((project) => (
+              <Button
+                key={project.id}
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => {
+                  setSelectedProject(project);
+                  setShowNewChatDialog(false);
+                }}
+              >
+                <MessageSquare className="h-4 w-4 mr-2" />
+                {project.name} - {project.client_name}
+              </Button>
+            ))}
+          </div>
+          <div className="flex gap-2 mt-6">
+            <Button variant="outline" onClick={() => setShowNewChatDialog(false)} className="flex-1">
+              Cancel
+            </Button>
+            <Button onClick={() => setShowNewChatDialog(false)} className="flex-1">
+              Create New Project
+            </Button>
+          </div>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

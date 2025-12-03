@@ -32,7 +32,7 @@ export const getProjectsWithMessages = async (userId?: string, isAdmin?: boolean
       .select(`
         *,
         client:profiles(full_name, email),
-        messages!inner(
+        messages(
           id,
           content,
           created_at,
@@ -104,22 +104,34 @@ export const getMessagesForProject = async (projectId: string): Promise<Message[
 
     if (error) throw error;
 
-    return messages?.map((message: any) => ({
-      id: message.id,
-      project_id: message.project_id,
-      sender_id: message.sender_id,
-      content: message.content,
-      message_type: message.message_type,
-      attachment_url: message.attachment_url,
-      is_read: message.is_read,
-      created_at: new Date(message.created_at),
-      sender: message.sender ? {
-        id: message.sender.id,
-        name: message.sender.full_name || 'Unknown User',
-        email: message.sender.email || '',
-        role: message.sender.role || 'client',
-      } : undefined,
-    })) || [];
+    // Debug logging
+    console.log('Raw messages from database:', messages);
+    console.log('First message sender data:', messages?.[0]?.sender);
+
+    return messages?.map((message: any) => {
+      const processedMessage = {
+        id: message.id,
+        project_id: message.project_id,
+        sender_id: message.sender_id,
+        content: message.content,
+        message_type: message.message_type,
+        attachment_url: message.attachment_url,
+        is_read: message.is_read,
+        created_at: new Date(message.created_at),
+        sender: message.sender ? {
+          id: message.sender.id,
+          name: message.sender.full_name || 'Unknown User',
+          email: message.sender.email || '',
+          role: message.sender.role || 'client',
+        } : undefined,
+      };
+      
+      // Debug logging for processed message
+      console.log('Processed message:', processedMessage);
+      console.log('Message sender role:', processedMessage.sender?.role);
+      
+      return processedMessage;
+    }) || [];
 
   } catch (error) {
     console.error('Error fetching messages:', error);
@@ -135,12 +147,17 @@ export const sendMessage = async (
   attachmentUrl?: string
 ): Promise<Message | null> => {
   try {
+    // Validate inputs
+    if (!projectId || !senderId || !content) {
+      throw new Error('Missing required fields: projectId, senderId, or content');
+    }
+
     const { data: message, error } = await supabase
       .from('messages')
       .insert({
         project_id: projectId,
         sender_id: senderId,
-        content,
+        content: content.trim(),
         message_type: messageType,
         attachment_url: attachmentUrl,
         is_read: false,
@@ -151,7 +168,14 @@ export const sendMessage = async (
       `)
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase error sending message:', error);
+      throw error;
+    }
+
+    // Debug logging
+    console.log('Raw message from database after insert:', message);
+    console.log('Message sender data after insert:', message.sender);
 
     // Also update project activity log
     await supabase
@@ -188,14 +212,23 @@ export const sendMessage = async (
 
 export const markMessagesAsRead = async (projectId: string, userId: string): Promise<void> => {
   try {
-    await supabase
+    // Only mark messages as read if they're not from the current user
+    // and if the current user has access to the project
+    const { error } = await supabase
       .from('messages')
       .update({ is_read: true })
       .eq('project_id', projectId)
-      .neq('sender_id', userId); // Don't mark own messages as read
+      .neq('sender_id', userId)
+      .is('is_read', false); // Only update unread messages
+
+    if (error) {
+      console.error('Error marking messages as read:', error);
+      throw error;
+    }
 
   } catch (error) {
     console.error('Error marking messages as read:', error);
+    // Don't throw here to prevent breaking the UI
   }
 };
 

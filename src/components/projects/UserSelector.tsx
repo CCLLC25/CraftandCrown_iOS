@@ -62,6 +62,7 @@ export function UserSelector({ users, value, onChange, placeholder = "Select a c
           <CommandList>
             <CommandEmpty>No client found.</CommandEmpty>
             <CommandGroup>
+              {/* Registered Users */}
               {users.map((user) => (
                 <CommandItem
                   key={user.id}

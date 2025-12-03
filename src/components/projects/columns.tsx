@@ -1,5 +1,5 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { MoreHorizontal, ArrowUpDown, Eye, Edit, MessageSquare, Trash } from "lucide-react"
+import { MoreHorizontal, ArrowUpDown, Eye, MessageSquare, Trash } from "lucide-react"
 import { Project } from "@/types"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,13 +22,12 @@ const statusConfig = {
 };
 
 interface ColumnsProps {
-  onEdit: (project: Project) => void;
-  onDelete: (projectId: string) => void;
+  onDelete?: (projectId: string) => void;
   onViewDetails?: (project: Project) => void;
   isAdmin: boolean;
 }
 
-export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsProps): ColumnDef<Project>[] => [
+export const columns = ({ onDelete, onViewDetails, isAdmin }: ColumnsProps): ColumnDef<Project>[] => [
   {
     accessorKey: "name",
     header: ({ column }) => {
@@ -42,10 +41,15 @@ export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsPro
         </Button>
       )
     },
-  },
-  {
-    accessorKey: "client_name",
-    header: "Client",
+    cell: ({ row }) => {
+      const project = row.original;
+      return (
+        <div className="min-w-0">
+          <div className="font-medium text-slate-900 truncate">{project.name}</div>
+          <div className="text-sm text-muted-foreground truncate">{project.client_name}</div>
+        </div>
+      );
+    },
   },
   {
     accessorKey: "status",
@@ -57,51 +61,15 @@ export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsPro
     },
   },
   {
-    accessorKey: "progress_percentage",
-    header: "Progress",
-    cell: ({ row }) => {
-      const progress = row.getValue("progress_percentage") as number
-      return (
-        <div className="flex items-center space-x-2">
-          <div className="w-16 bg-gray-200 rounded-full h-2">
-            <div
-              className="bg-primary h-2 rounded-full transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            ></div>
-          </div>
-          <span className="text-sm text-muted-foreground">{progress}%</span>
-        </div>
-      )
-    },
-  },
-  {
-    accessorKey: "description",
-    header: "Next Milestone",
-    cell: ({ row }) => {
-      const description = row.getValue("description") as string
-      const match = description?.match(/Next Milestone: (.+?)(?:\n|$)/)
-      const milestone = match ? match[1] : 'TBD'
-      return <span className="text-sm">{milestone}</span>
-    },
-  },
-  {
     accessorKey: "end_date",
     header: "End Date",
     cell: ({ row }) => {
       const date = row.getValue("end_date") as Date
-      return date ? new Date(date).toLocaleDateString() : 'Not set'
-    },
-  },
-  {
-    accessorKey: "budget",
-    header: () => <div className="text-right">Budget</div>,
-    cell: ({ row }) => {
-      const amount = parseFloat(row.getValue("budget"))
-      const formatted = new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-      }).format(amount)
-      return <div className="text-right font-medium">{formatted}</div>
+      return (
+        <div className="text-sm text-slate-600">
+          {date ? new Date(date).toLocaleDateString() : 'Not set'}
+        </div>
+      )
     },
   },
   {
@@ -125,10 +93,6 @@ export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsPro
               <Eye className="h-4 w-4 mr-2" />
               View Details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onEdit(project)}>
-              <Edit className="h-4 w-4 mr-2" />
-              Edit Project
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => console.log('Navigate to messages for project:', project.id)}>
               <MessageSquare className="h-4 w-4 mr-2" />
               Send Message
@@ -136,7 +100,7 @@ export const columns = ({ onEdit, onDelete, onViewDetails, isAdmin }: ColumnsPro
             <DropdownMenuSeparator />
             <DropdownMenuItem
               className="text-destructive"
-              onClick={() => onDelete(project.id)}
+              onClick={() => onDelete?.(project.id)}
             >
               <Trash className="h-4 w-4 mr-2" />
               Delete Project

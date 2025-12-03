@@ -13,7 +13,7 @@ import { Dashboard } from '@/components/dashboard/Dashboard';
 import { EmergencyHelp } from '@/components/emergency/EmergencyHelp';
 import { EstimatesPage } from '@/components/estimates/EstimatesPage';
 import { ProjectsPage } from '@/components/projects/ProjectsPage';
-import { SimpleMessagesPage } from '@/components/messages/SimpleMessagesPage';
+import { MessagesPage } from '@/components/messages/MessagesPage';
 import { Toaster } from '@/components/ui/toaster';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +27,7 @@ import { InvoicesPage } from './components/invoices/InvoicesPage';
 import { useToast } from './hooks/use-toast';
 import { PwaInstallBanner } from './components/auth/PwaInstallBanner';
 import { IosInstallBanner } from './components/auth/IosInstallBanner';
+import { useScrollReset } from './hooks/use-scroll-reset';
 
 const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -63,6 +64,11 @@ function LoginScreen() {
     const { error } = await signIn(data.email, data.password);
     if (error) {
       setError(error.message);
+    } else {
+      // Reset scroll position before navigation
+      window.scrollTo(0, 0);
+      document.body.scrollTop = 0;
+      document.documentElement.scrollTop = 0;
     }
     setIsLoading(false);
   };
@@ -151,7 +157,7 @@ const pageTitles: Record<string, string> = {
   '/projects': 'Projects',
   '/messages': 'Messages',
   '/meetings': 'Schedule',
-  '/emergency': 'Emergency Help',
+  '/emergency': 'Emergency Help', // Will be overridden for admins
   '/estimates': 'Estimates',
   '/invoices': 'Invoices',
   '/admin': 'Admin Panel',
@@ -162,7 +168,12 @@ function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
   
-  const currentTitle = pageTitles[location.pathname] || 'Craft & Crown';
+  // Reset scroll position on route change
+  useScrollReset();
+  
+  const currentTitle = location.pathname === '/emergency' && user?.role === 'admin' 
+    ? 'Emergency Dashboard' 
+    : pageTitles[location.pathname] || 'Craft & Crown';
 
   if (loading) {
     return (
@@ -197,9 +208,9 @@ function AppContent() {
         <Route path="/update-password" element={<Navigate to="/dashboard" replace />} />
         
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<Dashboard onNavigate={navigate} />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/projects/*" element={<ProjectsPage />} />
-        <Route path="/messages" element={<SimpleMessagesPage />} />
+        <Route path="/messages" element={<MessagesPage />} />
         <Route path="/meetings" element={<CalendlyMeetingsPage />} />
         <Route path="/emergency" element={<EmergencyHelp />} />
         <Route path="/estimates" element={<EstimatesPage />} />

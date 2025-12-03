@@ -10,7 +10,7 @@ export default {
     theme: {
     	extend: {
         backgroundImage: {
-          'login-background-mobile': "url('https://i.imgur.com/XbKUO3J.png?v=1')",
+          'login-background-mobile': "url('https://i.imgur.com/4hjoLv9.jpeg')",
           'login-background-desktop': "url('https://i.imgur.com/nR29KBQ.png?v=1')",
         },
     		borderRadius: {
